@@ -8,8 +8,9 @@ import TarjetaCita from '../../components/seleccion/citaciones/TarjetaCita'
 import { CLASE_TEXTO_SUAVE } from '../../lib/estilos'
 import { useMisCitaciones } from './useMisCitaciones'
 
-// «Tus citaciones» en Mis postulaciones: entrevistas y pruebas técnicas programadas o canceladas (con su motivo), de cualquier
-// convocatoria. No aparece si no hay ninguna. Aquí llevan los avisos de la campana: «?cita=ID» resalta y enfoca esa cita. El ID solo
+// «Tus citaciones» en Mis postulaciones: arriba las próximas (programadas) y debajo, como antecedente, las realizadas (su nota ya se
+// registró) y las canceladas (con su motivo), de cualquier convocatoria. No aparece si no hay ninguna. La hora es la de Colombia, igual que
+// en todo el sistema, así que no se repite la aclaración. Aquí llevan los avisos de la campana: «?cita=ID» resalta y enfoca esa cita. El ID solo
 // se busca entre las citas del propio aspirante (la API no entrega otras), así que uno ajeno o inexistente simplemente no resalta nada.
 export default function BloqueCitaciones() {
   const { citas, error, reintentar } = useMisCitaciones()
@@ -44,27 +45,40 @@ export default function BloqueCitaciones() {
     return citaPedida != null ? <MensajeAviso>No encontramos esa citación entre las tuyas.</MensajeAviso> : null
   }
 
+  const proximas = citas.filter((c) => c.estado === 'programada')
+  const anteriores = citas.filter((c) => c.estado !== 'programada')
+
   return (
     <Tarjeta as="section" aria-labelledby="titulo-citaciones" className="flex flex-col gap-3 p-4">
-      <div>
-        <h2 id="titulo-citaciones" className="text-base font-semibold text-slate-800 dark:text-sena-texto">Tus citaciones</h2>
-        <p className={`text-sm ${CLASE_TEXTO_SUAVE}`}>La fecha y la hora son de Colombia.</p>
-      </div>
+      <h2 id="titulo-citaciones" className="text-base font-semibold text-slate-800 dark:text-sena-texto">Tus citaciones</h2>
       {citaPedida != null && !existe && <MensajeAviso>No encontramos esa citación entre las tuyas. Estas son las que tienes.</MensajeAviso>}
-      <ul className="grid gap-3 @min-[40rem]:grid-cols-2">
-        {citas.map((cita) => (
-          <li
-            key={cita.id}
-            id={`cita-${cita.id}`}
-            ref={cita.id === citaPedida ? refCita : null}
-            tabIndex={cita.id === citaPedida ? -1 : undefined}
-            aria-label={cita.id === citaPedida ? 'Cita de tu aviso' : undefined}
-            className={`min-w-0 rounded-xl ${cita.id === citaPedida ? 'ring-2 ring-sena focus-visible:outline-none' : ''}`.trim()}
-          >
-            <TarjetaCita cita={cita} titulo={cita.convocatoria} zona={false} />
-          </li>
-        ))}
-      </ul>
+      {proximas.length === 0 && <p className={`text-sm ${CLASE_TEXTO_SUAVE}`}>No tienes citaciones próximas.</p>}
+      {proximas.length > 0 && <ListaCitas citas={proximas} citaPedida={citaPedida} refCita={refCita} />}
+      {anteriores.length > 0 && (
+        <section aria-labelledby="titulo-citaciones-anteriores" className="flex flex-col gap-2">
+          <h3 id="titulo-citaciones-anteriores" className={`text-sm font-semibold ${CLASE_TEXTO_SUAVE}`}>Anteriores</h3>
+          <ListaCitas citas={anteriores} citaPedida={citaPedida} refCita={refCita} />
+        </section>
+      )}
     </Tarjeta>
+  )
+}
+
+function ListaCitas({ citas, citaPedida, refCita }) {
+  return (
+    <ul className="grid gap-3 @min-[40rem]:grid-cols-2">
+      {citas.map((cita) => (
+        <li
+          key={cita.id}
+          id={`cita-${cita.id}`}
+          ref={cita.id === citaPedida ? refCita : null}
+          tabIndex={cita.id === citaPedida ? -1 : undefined}
+          aria-label={cita.id === citaPedida ? 'Cita de tu aviso' : undefined}
+          className={`min-w-0 rounded-xl ${cita.id === citaPedida ? 'ring-2 ring-sena focus-visible:outline-none' : ''}`.trim()}
+        >
+          <TarjetaCita cita={cita} titulo={cita.convocatoria} zona={false} />
+        </li>
+      ))}
+    </ul>
   )
 }

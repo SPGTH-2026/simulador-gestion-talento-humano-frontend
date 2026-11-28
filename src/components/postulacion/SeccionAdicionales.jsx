@@ -1,4 +1,5 @@
 import { useSeccionAdicionales } from './useSeccionAdicionales'
+import { CLASE_ACCIONES_DOCUMENTO, CLASE_FILA_DOCUMENTO } from './filaDocumento'
 import { TAMANO_MAXIMO_MB } from '../../lib/archivosPostulacion'
 import { MAX_DOCUMENTOS_ADICIONALES, MAX_TITULO_ADICIONAL, MAX_NOTA_ADICIONAL, formatearTamano } from '../../lib/postulacionDocumentos'
 import { formatearFechaHora } from '../../lib/ventanaPostulacion'
@@ -59,8 +60,8 @@ export default function SeccionAdicionales({
           const enProceso = enVueloIds.has(adicional.id)
           return (
             <li key={adicional.id} className="flex flex-col gap-2 py-3">
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <div className="min-w-0">
+              <div className={CLASE_FILA_DOCUMENTO}>
+                <div className="min-w-0 sm:flex-1">
                   <p className="break-words text-sm font-medium text-slate-700 dark:text-sena-texto">
                     {adicional.titulo}
                   </p>
@@ -80,7 +81,7 @@ export default function SeccionAdicionales({
                   )}
                 </div>
 
-                <div className="flex flex-wrap items-center gap-2">
+                <div className={CLASE_ACCIONES_DOCUMENTO}>
                   {adicional.archivo && (
                     <Boton variante="contorno" tamano="tactil"
                       disabled={enProceso}

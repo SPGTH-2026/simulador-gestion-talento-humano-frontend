@@ -47,7 +47,8 @@ export function usePanelCalificaciones({ convocatoriaId, postulacionId, puedeDec
     const res = await guardarCalificacion(convocatoriaId, postulacionId, actividadId, cuerpo)
     setEstado({ datos: res.data, claveDatos: clavePedida, claveError: null, error: '' })
     setEditando(null)
-    onCambio?.({ id: postulacionId, estado_documental: res.data.estado_documental })
+    // notaGuardada: la cita de esa actividad pudo pasar a «realizada» (el detalle relee sus citaciones).
+    onCambio?.({ id: postulacionId, estado_documental: res.data.estado_documental, notaGuardada: true })
   }
 
   const { datos, error } = estado

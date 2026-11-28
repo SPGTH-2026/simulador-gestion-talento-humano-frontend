@@ -1,4 +1,5 @@
 import { useSeccionDocumentosRequeridos } from './useSeccionDocumentosRequeridos'
+import { CLASE_ACCIONES_DOCUMENTO, CLASE_FILA_DOCUMENTO } from './filaDocumento'
 import { TAMANO_MAXIMO_MB } from '../../lib/archivosPostulacion'
 import { ETIQUETAS_DOCUMENTO, esObligatorioFijo } from '../../lib/documentosConvocatoria'
 import { CODIGO_LIBRETA_MILITAR, formatearTamano, idFilaDocumento } from '../../lib/postulacionDocumentos'
@@ -95,8 +96,8 @@ export default function SeccionDocumentosRequeridos({
 
           return (
             <li key={parametro.id} id={idFilaDocumento(parametro.id)} className="flex scroll-mt-24 flex-col gap-2 py-3">
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <div className="min-w-0">
+              <div className={CLASE_FILA_DOCUMENTO}>
+                <div className="min-w-0 sm:flex-1">
                   <p className="flex flex-wrap items-center gap-1.5 text-sm font-medium text-slate-700 dark:text-sena-texto">
                     {parametro.nombre}
                     {esObligatorio ? (
@@ -160,7 +161,7 @@ export default function SeccionDocumentosRequeridos({
                   )}
                 </div>
 
-                <div className="flex flex-wrap items-center gap-2">
+                <div className={CLASE_ACCIONES_DOCUMENTO}>
                   {/* Botón Ver (preview) - solo si hay archivo */}
                   {archivoMostrar && (
                     <Boton variante="contorno" tamano="tactil"

@@ -8,10 +8,11 @@ import DialogoCancelarCita from './DialogoCancelarCita'
 import DialogoCita from './DialogoCita'
 import TarjetaCita from './TarjetaCita'
 
-// Citaciones de un candidato: por cada actividad activa de la convocatoria, su cita vigente (reprogramar o cancelar) o el botón para
-// programarla, y debajo las canceladas con su motivo. Solo quien puede decidir ve los botones; sin actividades no se ofrece nada.
+// Citaciones de un candidato: por cada actividad activa de la convocatoria, su cita vigente (reprogramar o cancelar), la realizada (su
+// nota ya está registrada: sin acciones) o el botón para programarla, y debajo las canceladas con su motivo. Primero se cita y después se
+// califica: una actividad con nota ya no admite citas. Solo quien puede decidir ve los botones; sin actividades no se ofrece nada.
 // 'ctx' viene de useCitacionesCandidato (lo comparte el detalle para saber si mostrar esta pestaña).
-export default function PanelCitaciones({ convocatoriaId, postulacionId, puedeDecidir, ctx }) {
+export default function PanelCitaciones({ convocatoriaId, postulacionId, puedeDecidir, ctx, onCambio }) {
   const { datos, error, recargar } = ctx
   const [dialogo, setDialogo] = useState(null) // { tipo: 'programar' | 'reprogramar' | 'cancelar', actividad, cita }
   const [exito, setExito] = useState(null)
@@ -38,8 +39,9 @@ export default function PanelCitaciones({ convocatoriaId, postulacionId, puedeDe
     setTimeout(() => titulos.current[actividad]?.focus(), 0)
     setExito({ texto: mensaje })
     recargar()
+    onCambio?.()
   }
-  const vigenteDe = (actividad) => datos.citaciones.find((c) => c.actividad === actividad && c.estado === 'programada')
+  const vigenteDe = (actividad) => datos.citaciones.find((c) => c.actividad === actividad && c.estado !== 'cancelada')
   const canceladas = datos.citaciones.filter((c) => c.estado === 'cancelada')
   const comunes = { convocatoriaId, postulacionId, onCerrar: cerrar, onGuardada: guardada }
 
@@ -64,7 +66,7 @@ export default function PanelCitaciones({ convocatoriaId, postulacionId, puedeDe
                 cita={cita}
                 historial
                 acciones={
-                  puedeProgramar && (
+                  puedeProgramar && cita.estado === 'programada' && (
                     <>
                       <Boton variante="contorno" onClick={() => setDialogo({ tipo: 'reprogramar', actividad: actividad.id, cita })}>Reprogramar</Boton>
                       <Boton variante="peligro" onClick={() => setDialogo({ tipo: 'cancelar', actividad: actividad.id, cita })}>Cancelar cita</Boton>
@@ -72,9 +74,11 @@ export default function PanelCitaciones({ convocatoriaId, postulacionId, puedeDe
                   )
                 }
               />
+            ) : actividad.calificada ? (
+              <p className={`text-sm ${CLASE_TEXTO_SUAVE}`}>Ya tiene nota registrada; no necesita cita.</p>
             ) : (
               <div className="flex flex-col items-start gap-2">
-                <p className={`text-sm ${CLASE_TEXTO_SUAVE}`}>Sin cita programada.</p>
+                <p className={`text-sm ${CLASE_TEXTO_SUAVE}`}>Sin cita programada. Prográmala antes de registrar la nota.</p>
                 {puedeProgramar && <Boton variante="contorno" onClick={() => setDialogo({ tipo: 'programar', actividad: actividad.id, cita: null })}>Programar {actividad.etiqueta.toLowerCase()}</Boton>}
               </div>
             )}

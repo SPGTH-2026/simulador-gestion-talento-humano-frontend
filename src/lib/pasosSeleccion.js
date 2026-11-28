@@ -26,5 +26,5 @@ export const FALTA_PARA_ESTAR_LISTO = {
 // Una frase por modalidad: los requisitos completos van en la ayuda desplegable (AyudaRequisitos).
 export const SIGUIENTE_PASO = {
   sin_actividades: 'No se piden notas: revisa los documentos y elige a mano a los finalistas, con su justificación.',
-  con_actividades: 'Registra las calificaciones de cada candidato; con todas completas podrá elegirse como finalista.',
+  con_actividades: 'Programa la cita de cada actividad y, después, registra su nota; con todas las notas completas el candidato podrá elegirse como finalista.',
 }

@@ -257,7 +257,7 @@ export function BloqueEvaluacionesEnProceso({ recurso }) {
 // marca avance: el estado real de cada convocatoria está en Preselección y Ranking.
 export function BloqueRecorridoSeleccion() {
   const pasos = [
-    ['Preselección', 'Revisa a los candidatos, configura las actividades y registra las notas.'],
+    ['Preselección', 'Revisa a los candidatos, configura las actividades, programa las citas y registra las notas.'],
     ['Ranking', 'Consulta el orden de los candidatos listos y confirma a los finalistas.'],
     ['Decidir', 'Registra la decisión final sobre los finalistas.'],
   ]
