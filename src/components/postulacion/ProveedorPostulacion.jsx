@@ -17,7 +17,7 @@ export default function ProveedorPostulacion({ children, ...props }) {
     datos: panel?.vista?.datos_personales?.datos ?? null,
     editable: Boolean(panel?.editableDatos),
     asegurar: panel?.asegurar ?? sinPostulacion,
-    onRecargar: panel?.recargar,
+    onRecargar: panel?.recargarEstado ?? panel?.recargar,
     onError: panel?.setError,
   })
 

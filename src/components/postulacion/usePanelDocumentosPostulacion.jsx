@@ -48,6 +48,12 @@ export function usePanelDocumentosPostulacion({
     return Promise.all([releerEstado(id), releerCorreccion(id)])
   }, [idVigente, releerEstado, releerCorreccion])
 
+  // Tras guardar datos personales solo cambia el estado de la postulación: la corrección no se vuelve a pedir (era una petición de más).
+  const recargarEstado = useCallback(() => {
+    const id = idVigente()
+    return id ? releerEstado(id) : Promise.resolve()
+  }, [idVigente, releerEstado])
+
   // "Volver a postularme": PATCH estado 'postulada' (retirada -> postulada). El backend valida ventana y obligatorios; si
   // faltan, la postulación queda retirada.
   const volverAPostularme = async () => {
@@ -109,6 +115,7 @@ export function usePanelDocumentosPostulacion({
     puedeVolver,
     reactivando,
     recargar,
+    recargarEstado,
     setError,
     sexo,
     vista,

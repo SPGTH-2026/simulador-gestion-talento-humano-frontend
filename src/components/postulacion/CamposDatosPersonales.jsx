@@ -173,16 +173,8 @@ export default function CamposDatosPersonales({ d, editable, motivoBloqueo, onCo
         )}
       </form>
 
-      {/* Estado del guardado automático de TODO el formulario (cualquier campo, no solo la autorización). */}
-      <p role="status" aria-live="polite" className={`mt-3 min-h-5 text-sm ${CLASE_TEXTO_SUAVE}`}>
-        {d.guardando && (
-          <span className="inline-flex items-center gap-1.5">
-            <Rueda /> Guardando tus datos…
-          </span>
-        )}
-      </p>
 
-      <div className="mt-2 border-t border-sena-linea/70 pt-4 dark:border-sena-borde/50">
+      <div className="mt-4 border-t border-sena-linea/70 pt-4 dark:border-sena-borde/50">
         <AutorizacionDatos d={d} editable={editable} />
       </div>
 
@@ -191,7 +183,13 @@ export default function CamposDatosPersonales({ d, editable, motivoBloqueo, onCo
       {/* Paso siguiente. Solo se ofrece cuando las secciones van en pestañas; bloqueado hasta autorizar los datos. */}
       {onContinuar && (
         <div className="mt-4 flex flex-wrap items-center justify-end gap-3 border-t border-sena-linea/70 pt-4 dark:border-sena-borde/50">
-          {d.motivoPendiente && <p className={`text-sm ${CLASE_TEXTO_SUAVE}`}>{d.motivoPendiente}</p>}
+          {/* El guardado es automático y silencioso: solo se dice «Guardando…» junto al botón, que es lo único que espera. */}
+          {d.motivoPendiente && (
+            <p role="status" aria-live="polite" className={`flex items-center gap-1.5 text-sm ${CLASE_TEXTO_SUAVE}`}>
+              {d.guardando && <Rueda />}
+              {d.motivoPendiente}
+            </p>
+          )}
           <Boton variante="primario" tamano="tactil" disabled={!d.listo || d.guardando} onClick={onContinuar}>
             Continuar a documentos
             <Icono nombre="flechaDerecha" className="size-4" />
