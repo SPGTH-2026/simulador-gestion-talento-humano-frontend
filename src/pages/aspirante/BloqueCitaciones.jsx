@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import Boton from '../../components/ui/Boton'
 import { CargaInicial, Hueco } from '../../components/ui/Esqueleto'
@@ -12,6 +12,8 @@ import { useMisCitaciones } from './useMisCitaciones'
 // registró) y las canceladas (con su motivo), de cualquier convocatoria. No aparece si no hay ninguna. La hora es la de Colombia, igual que
 // en todo el sistema, así que no se repite la aclaración. Aquí llevan los avisos de la campana: «?cita=ID» resalta y enfoca esa cita. El ID solo
 // se busca entre las citas del propio aspirante (la API no entrega otras), así que uno ajeno o inexistente simplemente no resalta nada.
+const LIMITE_ANTERIORES = 2
+
 export default function BloqueCitaciones() {
   const { citas, error, reintentar } = useMisCitaciones()
   const [params] = useSearchParams()
@@ -23,6 +25,7 @@ export default function BloqueCitaciones() {
     refCita.current.scrollIntoView?.({ block: 'center' })
     refCita.current.focus({ preventScroll: true })
   }, [existe, citaPedida])
+  const [verTodas, setVerTodas] = useState(false)
   if (error) {
     return (
       <div className="flex flex-col items-start gap-2">
@@ -47,6 +50,10 @@ export default function BloqueCitaciones() {
 
   const proximas = citas.filter((c) => c.estado === 'programada')
   const anteriores = citas.filter((c) => c.estado !== 'programada')
+  // Las anteriores se acumulan con el tiempo: se ven las 2 más recientes y el resto se despliega (siempre, si el aviso abierto es una de ellas).
+  const pedidaOculta = anteriores.findIndex((c) => c.id === citaPedida) >= LIMITE_ANTERIORES
+  const sinRecortar = verTodas || pedidaOculta
+  const visibles = sinRecortar ? anteriores : anteriores.slice(0, LIMITE_ANTERIORES)
 
   return (
     <Tarjeta as="section" aria-labelledby="titulo-citaciones" className="flex flex-col gap-3 p-4">
@@ -57,7 +64,12 @@ export default function BloqueCitaciones() {
       {anteriores.length > 0 && (
         <section aria-labelledby="titulo-citaciones-anteriores" className="flex flex-col gap-2">
           <h3 id="titulo-citaciones-anteriores" className={`text-sm font-semibold ${CLASE_TEXTO_SUAVE}`}>Anteriores</h3>
-          <ListaCitas citas={anteriores} citaPedida={citaPedida} refCita={refCita} />
+          <ListaCitas citas={visibles} citaPedida={citaPedida} refCita={refCita} />
+          {anteriores.length > LIMITE_ANTERIORES && !pedidaOculta && (
+            <Boton variante="enlace" className="self-start" aria-expanded={verTodas} onClick={() => setVerTodas((v) => !v)}>
+              {verTodas ? 'Ver menos' : `Ver todas (${anteriores.length})`}
+            </Boton>
+          )}
         </section>
       )}
     </Tarjeta>

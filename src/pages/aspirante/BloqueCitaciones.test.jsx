@@ -70,4 +70,24 @@ describe('Tus citaciones (aspirante)', () => {
     expect(within(bloque).queryByText('Programada')).toBeNull()
     expect(within(bloque).queryByText(/son de Colombia/)).toBeNull()
   })
+
+  it('de las anteriores muestra las 2 más recientes y «Ver todas» despliega el resto', async () => {
+    const viejas = [1, 2, 3, 4].map((n) => cita({ id: n, estado: 'realizada', convocatoria: `Convocatoria ${n}` }))
+    misCitaciones.mockResolvedValue({ data: viejas })
+    render(<BloqueCitaciones />)
+    const bloque = await screen.findByRole('region', { name: 'Tus citaciones' })
+    expect(within(bloque).getAllByRole('article')).toHaveLength(2)
+    fireEvent.click(within(bloque).getByRole('button', { name: 'Ver todas (4)' }))
+    expect(within(bloque).getAllByRole('article')).toHaveLength(4)
+    fireEvent.click(within(bloque).getByRole('button', { name: 'Ver menos' }))
+    expect(within(bloque).getAllByRole('article')).toHaveLength(2)
+  })
+
+  it('si el aviso abre una anterior que estaba recortada, se despliegan todas para mostrarla', async () => {
+    misCitaciones.mockResolvedValue({ data: [1, 2, 3].map((n) => cita({ id: n, estado: 'realizada' })) })
+    render(<BloqueCitaciones />, '/mis-postulaciones?cita=3')
+    const bloque = await screen.findByRole('region', { name: 'Tus citaciones' })
+    expect(within(bloque).getAllByRole('article')).toHaveLength(3)
+    expect(within(bloque).getByLabelText('Cita de tu aviso')).toBeTruthy()
+  })
 })
