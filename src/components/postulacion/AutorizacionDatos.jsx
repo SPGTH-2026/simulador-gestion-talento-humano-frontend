@@ -3,13 +3,13 @@ import { ID_SECCION_AUTORIZACION } from '../../lib/datosPersonales'
 import { paginasInformativasActivas, RUTA_PRIVACIDAD } from '../../config/paginasInformativas'
 import Icono from '../ui/Icono'
 import MarcaObligatorio from '../ui/MarcaObligatorio'
-import Rueda from '../ui/Rueda'
 
 // Recuadro «Autorización de datos», al final de la sección Datos personales: el consentimiento para tratar los datos
 // personales. Es una casilla más del formulario: se registra con el guardado automático (no hay botón) y sin ella el
-// servidor no deja enviar la postulación. Ya registrada no se desmarca aquí: para revocarla se retira la postulación.
+// servidor no deja enviar la postulación. Ya registrada se ve marcada y no se desmarca aquí. El «Guardando tus datos…» es del formulario
+// entero (ver CamposDatosPersonales), no de esta casilla: cambiar otro dato no es una nueva autorización.
 export default function AutorizacionDatos({ d, editable }) {
-  const { autorizado, bajoMinimo, cambiar, errorDe, esMenor, form, guardando } = d
+  const { autorizado, bajoMinimo, cambiar, errorDe, esMenor, form } = d
   // La página de Privacidad solo existe con las páginas informativas activas: sin ellas no hay a dónde enlazar.
   const conEnlace = paginasInformativasActivas()
 
@@ -20,12 +20,7 @@ export default function AutorizacionDatos({ d, editable }) {
           Autorización de datos
         </h3>
         <div role="status" aria-live="polite">
-          {guardando && (
-            <span className={`flex items-center gap-1.5 text-xs ${CLASE_TEXTO_SUAVE}`}>
-              <Rueda /> Guardando…
-            </span>
-          )}
-          {!guardando && autorizado && (
+          {autorizado && (
             <span className="inline-flex items-center gap-1 rounded-full bg-exito/15 px-2.5 py-0.5 text-xs font-medium text-exito">
               <Icono nombre="check" className="size-3.5 shrink-0" />
               Autorizado
@@ -37,7 +32,7 @@ export default function AutorizacionDatos({ d, editable }) {
       <label className="mt-3 flex items-start gap-3 text-sm leading-relaxed text-slate-700 dark:text-sena-texto">
         <input
           type="checkbox"
-          checked={form.acepta_tratamiento_datos}
+          checked={autorizado || form.acepta_tratamiento_datos}
           disabled={!editable || autorizado || bajoMinimo}
           onChange={(e) => cambiar('acepta_tratamiento_datos', e.target.checked)}
           className="mt-1 size-4 shrink-0 accent-sena-oscuro dark:accent-sena-acento"
@@ -66,6 +61,11 @@ export default function AutorizacionDatos({ d, editable }) {
       {esMenor && (
         <p className={`mt-2 pl-7 text-sm ${CLASE_TEXTO_SUAVE}`}>
           Como eres menor de edad, tu representante legal también debe estar enterado de este tratamiento.
+        </p>
+      )}
+      {autorizado && editable && (
+        <p className={`mt-2 pl-7 text-xs ${CLASE_TEXTO_SUAVE}`}>
+          Tu autorización ya quedó registrada para esta postulación; por eso la casilla no se puede desmarcar aquí.
         </p>
       )}
       {!autorizado && editable && (

@@ -97,6 +97,30 @@ export function formCompleto(form, hoy = new Date()) {
   return obligatorios.every((campo) => String(form[campo] ?? '').trim() !== '') && (!esMenor || form.representante_conoce === true)
 }
 
+const ETIQUETAS = {
+  sexo: 'sexo', tipo_documento_identidad: 'tipo de documento', numero_documento: 'número de documento', nombres: 'nombres',
+  apellidos: 'apellidos', fecha_nacimiento: 'fecha de nacimiento', telefono: 'teléfono', departamento: 'departamento',
+  municipio: 'municipio', nivel_formacion: 'nivel de formación', representante_nombre: 'nombre del representante',
+  representante_tipo_documento: 'tipo de documento del representante', representante_documento: 'documento del representante',
+  representante_telefono: 'teléfono del representante', representante_correo: 'correo del representante',
+  representante_parentesco: 'parentesco del representante',
+}
+
+// Nombres de los obligatorios que faltan (para decir cuáles, no solo «completa tus datos»).
+export function camposFaltantes(form, hoy = new Date()) {
+  const esMenor = categoriaDeEdad(form.fecha_nacimiento, hoy) === 'menor'
+  const obligatorios = esMenor ? [...OBLIGATORIOS, ...OBLIGATORIOS_REPRESENTANTE] : OBLIGATORIOS
+  const faltan = obligatorios.filter((campo) => String(form[campo] ?? '').trim() === '').map((campo) => ETIQUETAS[campo])
+  if (esMenor && form.representante_conoce !== true) faltan.push('declaración de que tu representante conoce la postulación')
+  return faltan
+}
+
+// Lo releído del servidor tras un guardado, sin pisar lo que la persona cambió mientras ese guardado estaba en curso
+// (`enviado` = el formulario que se mandó; lo que difiere de él en `actual` es posterior y se conserva).
+export function conservarCambiosPosteriores(delServidor, actual, enviado) {
+  return Object.fromEntries(Object.keys(delServidor).map((campo) => [campo, actual[campo] !== enviado[campo] ? actual[campo] : delServidor[campo]]))
+}
+
 // Valores del formulario a partir de lo guardado en la postulación (o vacío si aún no hay datos).
 export function formDesdeDatos(datos) {
   if (!datos) return { ...FORM_VACIO }

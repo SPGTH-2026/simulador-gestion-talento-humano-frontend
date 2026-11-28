@@ -3,7 +3,15 @@ import { listaParametros } from '../../api/convocatorias'
 import { guardarDatosPersonales } from '../../api/postulacionesDocumentos'
 import { listaDepartamentos, listaMunicipios } from '../../api/ubicaciones'
 import { erroresDeCampo, mensajeError } from '../../api/mensajeError'
-import { categoriaDeEdad, cuerpoDesdeForm, EDAD_MINIMA, formCompleto, formDesdeDatos } from '../../lib/datosPersonales'
+import {
+  camposFaltantes,
+  categoriaDeEdad,
+  conservarCambiosPosteriores,
+  cuerpoDesdeForm,
+  EDAD_MINIMA,
+  formCompleto,
+  formDesdeDatos,
+} from '../../lib/datosPersonales'
 
 // Catálogos fijos (tipos de documento, niveles de formación y departamentos): no cambian durante la sesión, así que se piden
 // una sola vez y no en cada visita a la postulación. Si la petición falla, la siguiente visita vuelve a pedirlos.
@@ -41,14 +49,26 @@ export function useSeccionDatosPersonales({ datos, editable, asegurar, onRecarga
   const ultimoEnviado = useRef(JSON.stringify(cuerpoDesdeForm(formDesdeDatos(datos))))
   // Evita dos guardados a la vez.
   const enVuelo = useRef(false)
+  // El último formulario mandado a guardar (null si aún no se mandó ninguno): lo que la persona cambie después no lo pisa la relectura.
+  // No se limpia al terminar: la relectura puede pintarse después de que el guardado acabe.
+  const [enviado, setEnviado] = useState(null)
+  const [errorGuardado, setErrorGuardado] = useState(false)
 
   // Los datos llegan del servidor DESPUÉS de montar (la postulación se lee o se crea al guardar): cuando pasan de «sin
   // datos» a «con datos guardados» el formulario parte de lo guardado. No se reinicia con cada relectura, para no pisar
-  // lo que la persona esté escribiendo.
+  // lo que la persona esté escribiendo. Si llegan como respuesta del primer guardado, lo cambiado durante ese guardado se conserva.
   const [habiaDatos, setHabiaDatos] = useState(Boolean(datos))
   if (habiaDatos !== Boolean(datos)) {
     setHabiaDatos(Boolean(datos))
-    setForm(formDesdeDatos(datos))
+    const delServidor = formDesdeDatos(datos)
+    setForm(datos && enviado ? conservarCambiosPosteriores(delServidor, form, enviado) : delServidor)
+  }
+
+  // La autorización ya registrada no se desmarca desde aquí (revocarla es retirar la postulación): la casilla la refleja siempre. Así
+  // no queda «Autorizado» con la casilla vacía y bloqueada si se desmarcó mientras se guardaba.
+  const autorizado = Boolean(datos?.acepta_tratamiento_datos)
+  if (autorizado && !form.acepta_tratamiento_datos) {
+    setForm((prev) => ({ ...prev, acepta_tratamiento_datos: true }))
   }
 
   useEffect(() => {
@@ -93,13 +113,21 @@ export function useSeccionDatosPersonales({ datos, editable, asegurar, onRecarga
   const bajoMinimo = categoria === 'bajo_minimo'
   const esMenor = categoria === 'menor'
   const yaGuardado = Boolean(datos)
-  // Autorizado = el SERVIDOR ya registró la autorización (no solo la casilla marcada en pantalla).
-  const autorizado = Boolean(datos?.acepta_tratamiento_datos)
+  // `autorizado` (arriba) = el SERVIDOR ya registró la autorización, no solo la casilla marcada en pantalla.
   // «Listo» = lo que muestra el formulario está COMPLETO, AUTORIZADO y GUARDADO tal cual en el servidor. Mientras no lo esté
   // (campos sin llenar, cambios pendientes de guardar o datos guardados antes de que existieran campos nuevos) no se puede
   // pasar a documentos ni enviar: el servidor decide con lo guardado, no con lo que se ve en pantalla.
   const guardadoEnServidor = JSON.stringify(cuerpoDesdeForm(formDesdeDatos(datos)))
   const listo = yaGuardado && autorizado && formCompleto(form) && JSON.stringify(cuerpoDesdeForm(form)) === guardadoEnServidor
+  const faltantes = camposFaltantes(form)
+  // Por qué todavía no se puede continuar, en concreto (null si ya se puede).
+  const motivoPendiente = (() => {
+    if (listo || bajoMinimo) return null
+    if (faltantes.length > 0) return `Falta completar: ${faltantes.join(', ')}.`
+    if (!autorizado && !form.acepta_tratamiento_datos) return 'Marca la autorización de datos para continuar.'
+    if (errorGuardado && !guardando) return 'No se pudieron guardar tus datos: revisa los campos marcados y corrígelos.'
+    return 'Guardando tus datos…'
+  })()
   const errorEdad = bajoMinimo
     ? `Eres menor de la edad permitida para postularte (${EDAD_MINIMA} años). No puedes continuar.`
     : undefined
@@ -125,13 +153,16 @@ export function useSeccionDatosPersonales({ datos, editable, asegurar, onRecarga
   // cambio reinicia la pausa (el cleanup cancela el temporizador anterior).
   const cuerpo = JSON.stringify(cuerpoDesdeForm(form))
   useEffect(() => {
-    if (!editable || bajoMinimo || !formCompleto(form) || cuerpo === ultimoEnviado.current) return undefined
+    // Ni lo ya enviado ni lo que el servidor ya tiene guardado tal cual.
+    if (!editable || bajoMinimo || !formCompleto(form) || cuerpo === ultimoEnviado.current || cuerpo === guardadoEnServidor) return undefined
 
     const temporizador = setTimeout(async () => {
       if (enVuelo.current) return
       enVuelo.current = true
       ultimoEnviado.current = cuerpo
+      setEnviado(form)
       setGuardando(true)
+      setErrorGuardado(false)
       setErrores({})
       onError?.('')
       try {
@@ -140,7 +171,9 @@ export function useSeccionDatosPersonales({ datos, editable, asegurar, onRecarga
         await onRecargar?.()
       } catch (e) {
         // Se queda como «último enviado»: no se reintenta solo hasta que la persona cambie algo.
+        // Lo escrito se queda en el formulario: solo se marcan los campos rechazados.
         setErrores(erroresDeCampo(e))
+        setErrorGuardado(true)
         onError?.(mensajeError(e))
       } finally {
         enVuelo.current = false
@@ -149,7 +182,7 @@ export function useSeccionDatosPersonales({ datos, editable, asegurar, onRecarga
     }, ESPERA_GUARDADO_MS)
 
     return () => clearTimeout(temporizador)
-  }, [cuerpo, editable, bajoMinimo, form, guardando, asegurar, onRecargar, onError])
+  }, [cuerpo, guardadoEnServidor, editable, bajoMinimo, form, guardando, asegurar, onRecargar, onError])
 
   return {
     autorizado,
@@ -162,6 +195,7 @@ export function useSeccionDatosPersonales({ datos, editable, asegurar, onRecarga
     form,
     guardando,
     listo,
+    motivoPendiente,
     municipios,
     municipiosRepresentante,
     yaGuardado,
