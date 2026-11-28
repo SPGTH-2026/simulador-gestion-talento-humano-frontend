@@ -6,7 +6,8 @@ import { formatearFechaHoraExacta } from './ventanaPostulacion'
 // Estados de una ronda: 'vigente' es el único en que se puede responder.
 export const ESTADO_RONDA = {
   vigente: { tono: 'aviso', texto: 'Vigente' },
-  respondida: { tono: 'exito', texto: 'Respondida' },
+  // «Enviada» y no «Respondida»: el aspirante entregó cambios que aún pueden estar pendientes de revisión.
+  respondida: { tono: 'exito', texto: 'Enviada' },
   vencida: { tono: 'peligro', texto: 'Vencida' },
   sin_plazo: { tono: 'neutral', texto: 'Sin plazo registrado' },
 }
@@ -16,7 +17,7 @@ export const nombreRonda = (ronda) => (ronda.tipo === 'excepcional' ? 'Ronda exc
 // Plazo en una frase, con fecha y hora exactas.
 export function textoPlazo(ronda) {
   if (ronda.estado === 'sin_plazo') return 'Sin plazo registrado'
-  if (ronda.estado === 'respondida') return `Respondida el ${formatearFechaHoraExacta(ronda.respondida_at)}`
+  if (ronda.estado === 'respondida') return `Enviada el ${formatearFechaHoraExacta(ronda.respondida_at)}`
   if (ronda.estado === 'vencida') return `Venció el ${formatearFechaHoraExacta(ronda.fecha_limite)}`
   return `Vence el ${formatearFechaHoraExacta(ronda.fecha_limite)}`
 }

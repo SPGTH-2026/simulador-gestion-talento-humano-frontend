@@ -24,7 +24,7 @@ describe('rondas de corrección', () => {
     const fin = '2026-11-25T01:08:44+00:00'
     expect(textoPlazo({ estado: 'vigente', fecha_limite: fin })).toBe('Vence el 24/11/2026 20:08')
     expect(textoPlazo({ estado: 'vencida', fecha_limite: fin })).toBe('Venció el 24/11/2026 20:08')
-    expect(textoPlazo({ estado: 'respondida', respondida_at: fin })).toBe('Respondida el 24/11/2026 20:08')
+    expect(textoPlazo({ estado: 'respondida', respondida_at: fin })).toBe('Enviada el 24/11/2026 20:08')
     expect(textoPlazo({ estado: 'sin_plazo' })).toBe('Sin plazo registrado')
   })
 
