@@ -37,7 +37,9 @@ export default function RequisitoEvaluacion({
 
   return (
     <li className="flex flex-col gap-3 py-4 first:pt-0 last:pb-0 @min-[36rem]:flex-row @min-[36rem]:flex-wrap @min-[36rem]:items-center @min-[36rem]:justify-between @min-[36rem]:gap-4">
-      <div className="min-w-0">
+      {/* El bloque de datos cede ancho (basis-64) antes de que las acciones salten de renglón: con la etiqueta extra «Corregido por el
+          aspirante» su contenido es más ancho y, sin esto, empujaba «Calificar» debajo, distinto al resto de filas. */}
+      <div className="min-w-0 @min-[36rem]:flex-1 @min-[36rem]:basis-64">
         <p className={`font-medium ${CLASE_TEXTO_PARTIDO} ${CLASE_TEXTO_FUERTE}`}>{documento.nombre}</p>
         <p className={`mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs ${CLASE_TEXTO_SUAVE}`}>
           {faltante ? (
