@@ -9,7 +9,7 @@ import { INSTRUCTORES_EN_TABLA, TEXTO_SIN_REGISTRO } from './constantesFichas'
 
 // Fondo opaco de la primera columna fija (debe tapar lo que pasa por debajo al desplazar); el de la fila al pasar el puntero sigue
 // siendo el de las demás tablas.
-const FONDO_FIJA = 'bg-white group-hover:bg-sena-hundido dark:bg-sena-superficie dark:group-hover:bg-sena-superficie-alta'
+const FONDO_FIJA = 'bg-white group-hover:bg-sena-hundido dark:bg-sena-superficie dark:group-hover:bg-[color-mix(in_srgb,var(--color-sena-superficie-alta)_40%,var(--color-sena-superficie))]'
 // El encabezado de la tabla es translúcido; la celda fija del encabezado necesita un fondo opaco parecido.
 const FONDO_ENCABEZADO_FIJO =
   'bg-[color-mix(in_srgb,var(--color-sena-fondo)_60%,white)] dark:bg-[color-mix(in_srgb,var(--color-sena-noche)_30%,var(--color-sena-superficie))]'
