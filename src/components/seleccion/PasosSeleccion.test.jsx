@@ -48,7 +48,7 @@ describe('PasoSiguienteSeleccion', () => {
   it('con actividades: pide registrar las calificaciones, con Candidatos como acción principal', () => {
     enRouter(<PasoSiguienteSeleccion convocatoriaId={108} modo="con_actividades" />)
 
-    expect(screen.getByText(/Registra las calificaciones de cada candidato/)).toBeTruthy()
+    expect(screen.getByText(/Programa la cita de cada actividad y, después, registra su nota/)).toBeTruthy()
     expect(hrefDe('Ir a los candidatos')).toBe('/seleccion/preseleccion?convocatoria=108')
     expect(hrefDe('Ver Ranking y finalistas')).toBe('/seleccion?convocatoria=108&pestana=ranking')
     expect(screen.getByText('¿Qué necesita un candidato para quedar listo?').closest('details').textContent).toMatch(/todas las actividades configuradas/)
@@ -84,7 +84,7 @@ describe('PanelConfiguracion', () => {
     obtenerConfiguracion.mockResolvedValue(config({ opcion: 'solo_entrevista', entrevista: { activa: true, peso: 100 } }))
     enRouter(<PanelConfiguracion convocatoriaId={108} activo puedeDecidir />)
 
-    expect(await screen.findByText(/Registra las calificaciones de cada candidato/)).toBeTruthy()
+    expect(await screen.findByText(/Programa la cita de cada actividad y, después, registra su nota/)).toBeTruthy()
   })
 
   it('pendiente de configurar: todavía no hay siguiente paso', async () => {

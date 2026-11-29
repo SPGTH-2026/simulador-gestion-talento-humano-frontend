@@ -8,6 +8,7 @@ import Campo from '../ui/Campo'
 import GrupoSexo from './GrupoSexo'
 import MarcaObligatorio from '../ui/MarcaObligatorio'
 import Icono from '../ui/Icono'
+import Rueda from '../ui/Rueda'
 
 // Sección «Datos personales» de ESTA postulación (cada convocatoria empieza en blanco). El estado y el guardado viven en
 // useSeccionDatosPersonales (`d`); aquí solo se dibuja. No hay botón de guardar: los datos se guardan al autorizar su
@@ -203,6 +204,7 @@ export default function CamposDatosPersonales({ d, editable, motivoBloqueo, onCo
         )}
       </form>
 
+
       <div className="mt-4 border-t border-sena-linea/70 pt-4 dark:border-sena-borde/50">
         <AutorizacionDatos d={d} editable={editable} />
       </div>
@@ -212,8 +214,12 @@ export default function CamposDatosPersonales({ d, editable, motivoBloqueo, onCo
       {/* Paso siguiente. Solo se ofrece cuando las secciones van en pestañas; bloqueado hasta autorizar los datos. */}
       {onContinuar && (
         <div className="mt-4 flex flex-wrap items-center justify-end gap-3 border-t border-sena-linea/70 pt-4 dark:border-sena-borde/50">
-          {!d.listo && (
-            <p className={`text-sm ${CLASE_TEXTO_SUAVE}`}>Completa tus datos y marca la autorización para continuar.</p>
+          {/* El guardado es automático y silencioso: solo se dice «Guardando…» junto al botón, que es lo único que espera. */}
+          {d.motivoPendiente && (
+            <p role="status" aria-live="polite" className={`flex items-center gap-1.5 text-sm ${CLASE_TEXTO_SUAVE}`}>
+              {d.guardando && <Rueda />}
+              {d.motivoPendiente}
+            </p>
           )}
           <Boton variante="primario" tamano="tactil" disabled={!d.listo || d.guardando} onClick={onContinuar}>
             Continuar a documentos

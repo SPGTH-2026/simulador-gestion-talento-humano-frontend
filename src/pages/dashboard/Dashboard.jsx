@@ -97,15 +97,15 @@ function Inicio() {
             : 'flex flex-col gap-5'
         }
       >
-        {/* Selección (seleccionador): sus dos columnas tienen casi la misma altura, así que el último bloque de cada una
-            crece y terminan parejas, sin hueco en la esquina. Los demás perfiles conservan su composición. */}
+        {/* Selección (seleccionador): el último bloque de la columna principal crece hasta el final de la fila. La tarjeta lateral
+            («Cómo avanza la selección») conserva la altura de su contenido: estirarla dejaba un hueco vacío dentro. */}
         <div className={`flex min-w-0 flex-col gap-5 ${estirar ? 'lg:[&>:last-child]:flex-1' : ''}`}>
           {user?.role === 'instructor' && <AvisoCrearFicha />}
           <Carrusel />
           {principales}
         </div>
         {conLateral && (
-          <div className={`flex min-w-0 flex-col gap-5 ${estirar ? 'lg:[&>:last-child]:flex-1' : ''}`}>{laterales}</div>
+          <div className="flex min-w-0 flex-col gap-5">{laterales}</div>
         )}
       </div>
     </div>

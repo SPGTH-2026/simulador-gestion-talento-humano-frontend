@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { erroresDeCampo, mensajeError } from '../../api/mensajeError'
+import AvisoCitaActividad from './AvisoCitaActividad'
 import Boton from '../ui/Boton'
 import Campo from '../ui/Campo'
 import Etiqueta from '../ui/Etiqueta'
@@ -199,7 +200,7 @@ export function Historial({ correcciones }) {
   )
 }
 
-export function TarjetaActividad({ actividad, info, puedeEscribir, editando, algunaEditando, onEditar, onCerrar, onGuardar }) {
+export function TarjetaActividad({ actividad, info, puedeEscribir, editando, algunaEditando, onEditar, onCerrar, onGuardar, onIrACitaciones }) {
   const [verHistorial, setVerHistorial] = useState(false)
   const botonRef = useRef(null)
   const nota = info.calificacion
@@ -233,6 +234,7 @@ export function TarjetaActividad({ actividad, info, puedeEscribir, editando, alg
       {info.estado === 'pendiente' && (
         <p className={`text-sm ${CLASE_TEXTO_SUAVE}`}>Aún no tiene nota registrada.</p>
       )}
+      <AvisoCitaActividad info={info} puedeEscribir={puedeEscribir} onIrACitaciones={onIrACitaciones} />
 
       {nota && (
         <div className="flex flex-col gap-1">
@@ -252,7 +254,7 @@ export function TarjetaActividad({ actividad, info, puedeEscribir, editando, alg
         <FormularioNota actividad={actividad} existente={nota} bloqueado={!puedeEscribir} onGuardar={onGuardar} onCancelar={onCerrar} />
       ) : (
         <div className="flex flex-wrap items-center gap-2">
-          {puedeEscribir && info.activa && (
+          {puedeEscribir && info.activa && !(info.requiere_cita && !nota) && (
             <Boton ref={botonRef} variante={nota ? 'contorno' : 'primario'} tamano="tactil" onClick={onEditar}>
               {nota ? 'Corregir nota' : 'Registrar nota'}
             </Boton>

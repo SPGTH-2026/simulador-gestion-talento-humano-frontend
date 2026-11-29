@@ -23,6 +23,9 @@ let estado = VACIO
 let token = 0
 let enVuelo = null
 let filtroEnVuelo = null
+// Sube con cada cambio hecho aquí (leer, ocultar, restaurar). Una lista o unos contadores pedidos ANTES de un cambio ya no son ciertos:
+// la página los compara con esto antes de aplicarlos (ver alinearContadores).
+let version = 0
 const enCurso = new Set() // avisos que se están ocultando (ver más abajo)
 const oyentes = new Set()
 
@@ -34,10 +37,20 @@ const emitir = (parche) => {
 /** Vacía el estado (cierre de sesión o cambio de cuenta) e invalida lo que esté en vuelo. */
 export function reiniciarAlmacen() {
   token += 1
+  version += 1
   enVuelo = null
   estado = VACIO
   oyentes.forEach((f) => f())
 }
+
+/** Un cambio invalida la lista en vuelo: su respuesta (anterior al cambio) se descartará y la próxima petición será nueva. */
+function invalidarEnVuelo() {
+  token += 1
+  version += 1
+  enVuelo = null
+}
+
+export const versionAlmacen = () => version
 
 /**
  * Pide las recientes del panel con su filtro. Si ya hay una petición en curso para ese filtro la reutiliza (no se duplican); si es otro
@@ -58,7 +71,8 @@ export function refrescarNotificaciones(filtro = estado.filtro) {
     .then((res) => {
       if (token !== mio) return
       emitir({
-        items: (res.data ?? []).filter((n) => !enCurso.has(n.id)),
+        // Nunca repone un aviso que se acaba de ocultar (en curso o ya confirmado), aunque el servidor tardara en reflejarlo.
+        items: (res.data ?? []).filter((n) => !enCurso.has(n.id) && !estado.cambios[n.id]?.oculta),
         total: res.meta?.total ?? 0,
         filtroItems: filtro,
         noLeidas: res.meta?.no_leidas ?? 0,
@@ -79,8 +93,9 @@ export function refrescarNotificaciones(filtro = estado.filtro) {
   return p
 }
 
-/** La página informa los contadores que recibió de su propia consulta. */
-export const alinearContadores = ({ noLeidas, ocultas }) => {
+/** La página informa los contadores que recibió de su propia consulta (`desde`: versionAlmacen() al pedirla; si hubo cambios después, se ignoran). */
+export const alinearContadores = ({ noLeidas, ocultas, desde = version }) => {
+  if (desde !== version) return
   if (noLeidas !== estado.noLeidas || ocultas !== estado.ocultas) emitir({ noLeidas, ocultas })
 }
 
@@ -94,12 +109,13 @@ export async function marcarLeida(item) {
   const previo = actual(item)
   if (previo.leida) return
   const nuevo = await marcarNotificacionLeida(item.id)
+  version += 1
   guardarCambio(nuevo, { noLeidas: previo.oculta ? estado.noLeidas : menos(estado.noLeidas) })
 }
 
 // Ocultar y restaurar son OPTIMISTAS: el cambio se ve al instante (la fila sale o vuelve, el contador se ajusta) y la petición sigue en
-// segundo plano; si falla se deshace exactamente y se lanza el error. `enCurso` evita que un refresco que llegue a medias reponga un aviso
-// que se acaba de ocultar.
+// segundo plano; si falla se deshace exactamente y se lanza el error. Al empezar se invalida la lista en vuelo (anterior al cambio: traería el
+// aviso y los contadores de antes) y al terminar se pide una nueva; `enCurso` y `cambios` impiden además que una respuesta reponga el aviso.
 
 /** Oculta un aviso: no cambia su lectura, sale del panel y del contador de pendientes y pasa a «Ocultas». Lanza si falla (y se deshace). */
 export async function ocultar(item) {
@@ -107,6 +123,7 @@ export async function ocultar(item) {
   if (previo.oculta) return
   const antes = { items: estado.items, total: estado.total, noLeidas: estado.noLeidas, ocultas: estado.ocultas, cambios: estado.cambios }
   enCurso.add(item.id)
+  invalidarEnVuelo()
   emitir({
     cambios: { ...estado.cambios, [item.id]: { ...previo, oculta: true } },
     items: estado.items.filter((n) => n.id !== item.id),
@@ -119,11 +136,12 @@ export async function ocultar(item) {
     emitir({ cambios: { ...estado.cambios, [nuevo.id]: nuevo } })
   } catch (e) {
     emitir({ ...antes, cambios: { ...estado.cambios, [item.id]: previo } })
+    refrescarNotificaciones()
     throw e
   } finally {
     enCurso.delete(item.id)
   }
-  refrescarNotificaciones() // rellena el panel con el siguiente aviso
+  refrescarNotificaciones() // rellena el panel con el siguiente aviso (o lo deja vacío)
 }
 
 /** Devuelve un aviso oculto a la lista normal; vuelve a contar como pendiente si seguía sin leer. Optimista; lanza si falla (y se deshace). */
@@ -131,6 +149,7 @@ export async function restaurar(item) {
   const previo = actual(item)
   if (!previo.oculta) return
   const antes = { noLeidas: estado.noLeidas, ocultas: estado.ocultas }
+  invalidarEnVuelo()
   emitir({
     cambios: { ...estado.cambios, [item.id]: { ...previo, oculta: false } },
     noLeidas: previo.leida ? estado.noLeidas : estado.noLeidas + 1,
@@ -141,6 +160,7 @@ export async function restaurar(item) {
     emitir({ cambios: { ...estado.cambios, [nuevo.id]: nuevo } })
   } catch (e) {
     emitir({ ...antes, cambios: { ...estado.cambios, [item.id]: previo } })
+    refrescarNotificaciones()
     throw e
   }
   refrescarNotificaciones()
@@ -149,6 +169,7 @@ export async function restaurar(item) {
 /** Marca como leídas solo las visibles sin leer (las ocultas no cambian). */
 export async function marcarTodasLeidas() {
   await marcarTodasNotificacionesLeidas()
+  version += 1
   emitir({ items: estado.items.map((n) => ({ ...n, leida: true })), noLeidas: 0, cambios: {} })
 }
 

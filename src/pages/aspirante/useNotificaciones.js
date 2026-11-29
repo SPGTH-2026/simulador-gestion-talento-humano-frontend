@@ -2,7 +2,13 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { listaNotificaciones } from '../../api/notificaciones'
 import { mensajeError } from '../../api/mensajeError'
-import { FILTRO_PREDETERMINADO, alinearContadores, marcarTodasLeidas, useAlmacenNotificaciones } from '../../components/notificaciones/almacenNotificaciones'
+import {
+  FILTRO_PREDETERMINADO,
+  alinearContadores,
+  marcarTodasLeidas,
+  useAlmacenNotificaciones,
+  versionAlmacen,
+} from '../../components/notificaciones/almacenNotificaciones'
 import { useAccionesAviso } from '../../components/notificaciones/useAccionesAviso'
 import { FILTROS_VALIDOS } from '../../lib/notificaciones'
 
@@ -27,13 +33,14 @@ export function useNotificaciones() {
 
   useEffect(() => {
     let activo = true
+    const desde = versionAlmacen() // si se lee u oculta algo mientras tanto, sus contadores ya no valen
     listaNotificaciones({ page: pagina, estado: filtro })
       .then((res) => {
         if (!activo) return
         const ultima = res.meta?.last_page ?? 1
         if (pagina > ultima) return setPagina(ultima) // la página quedó vacía: vuelve a una válida
         setLista({ items: res.data ?? [], meta: res.meta ?? {}, clave: `${filtro}|${pagina}` })
-        alinearContadores({ noLeidas: res.meta?.no_leidas ?? 0, ocultas: res.meta?.ocultas ?? 0 })
+        alinearContadores({ noLeidas: res.meta?.no_leidas ?? 0, ocultas: res.meta?.ocultas ?? 0, desde })
         setError('')
       })
       .catch((e) => {

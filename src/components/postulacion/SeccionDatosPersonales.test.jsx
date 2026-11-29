@@ -257,7 +257,7 @@ describe('SeccionDatosPersonales', () => {
     const continuar = () => screen.getByRole('button', { name: /continuar a documentos/i })
 
     expect(continuar().disabled).toBe(true)
-    expect(screen.getByText(/completa tus datos y marca la autorización para continuar/i)).toBeTruthy()
+    expect(screen.getByText(/falta completar: sexo, tipo de documento/i)).toBeTruthy()
 
     rerender(<SeccionDatosPersonales {...props()} datos={datosCompletos} onContinuar={onContinuar} />)
     expect(continuar().disabled).toBe(false)

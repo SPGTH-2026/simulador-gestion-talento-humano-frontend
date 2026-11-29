@@ -29,6 +29,7 @@ export default function DetalleCandidato({ convocatoriaId, fila, puedeDecidir, p
   const alCambiar = (cambio) => {
     onCambio(cambio)
     if (cambio.referenciaCambio) setRecarga((n) => n + 1)
+    if (cambio.notaGuardada) citaciones.recargar()
   }
 
   const pestanas = [
@@ -43,6 +44,7 @@ export default function DetalleCandidato({ convocatoriaId, fila, puedeDecidir, p
           recarga={recarga}
           onCambio={alCambiar}
           onIrAConfiguracion={onCerrar}
+          onIrACitaciones={conCitaciones ? () => setPestana('citaciones') : undefined}
         />
       ),
     },
@@ -51,7 +53,16 @@ export default function DetalleCandidato({ convocatoriaId, fila, puedeDecidir, p
           {
             id: 'citaciones',
             etiqueta: 'Citaciones',
-            contenido: <PanelCitaciones convocatoriaId={convocatoriaId} postulacionId={fila.id} puedeDecidir={puedeDecidir} ctx={citaciones} />,
+            // Programar o cancelar una cita cambia si ya se puede registrar la nota: las calificaciones se releen.
+            contenido: (
+              <PanelCitaciones
+                convocatoriaId={convocatoriaId}
+                postulacionId={fila.id}
+                puedeDecidir={puedeDecidir}
+                ctx={citaciones}
+                onCambio={() => setRecarga((n) => n + 1)}
+              />
+            ),
           },
         ]
       : []),

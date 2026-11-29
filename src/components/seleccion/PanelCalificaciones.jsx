@@ -10,7 +10,7 @@ import { rutaConfiguracion, rutaRanking } from '../../lib/pasosSeleccion'
 import { ACTIVIDADES, ESTADO_RESULTADO, textoNota } from '../../lib/seleccion'
 import { TarjetaActividad } from './PiezasCalificaciones'
 
-export default function PanelCalificaciones({ convocatoriaId, postulacionId, puedeDecidir, recarga, onCambio, onIrAConfiguracion, soloLectura = false }) {
+export default function PanelCalificaciones({ convocatoriaId, postulacionId, puedeDecidir, recarga, onCambio, onIrAConfiguracion, onIrACitaciones, soloLectura = false }) {
   const puedeVer = useAuth().can('seleccion:ver')
   const ctx = usePanelCalificaciones({ convocatoriaId, postulacionId, puedeDecidir, recarga, onCambio, soloLectura })
   // Mientras carga, falla o no está abierto, el hook devuelve la propia pantalla (un elemento de React) y no el contexto.
@@ -127,6 +127,7 @@ export default function PanelCalificaciones({ convocatoriaId, postulacionId, pue
               onEditar={() => setEditando(actividad.id)}
               onCerrar={() => setEditando(null)}
               onGuardar={guardar}
+              onIrACitaciones={onIrACitaciones}
             />
           ))}
         </ul>
