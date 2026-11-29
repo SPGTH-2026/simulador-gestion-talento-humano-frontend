@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import Icono from './Icono'
 import { CLASE_TEXTO_SUAVE } from '../../lib/estilos'
+import { paginasVisibles } from '../../lib/paginasVisibles'
 
 // Paginación del servidor para las listas.
 //  - Con una sola página no hay nada que paginar: solo se dice el total, en singular o plural ("1 candidato", "2 convocatorias").
@@ -19,16 +20,6 @@ const ENLACE =
   'relative inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center gap-1 rounded-md px-2 text-sm font-medium text-sena-azul underline-offset-4 hover:underline focus-visible:underline focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-sena dark:text-sena-texto dark:focus-visible:outline-sena-acento aria-disabled:cursor-not-allowed aria-disabled:opacity-50 aria-disabled:no-underline'
 const ACTUAL =
   'font-bold after:absolute after:inset-x-2 after:bottom-1.5 after:h-0.5 after:rounded-full after:bg-sena-oscuro dark:after:bg-sena-acento aria-[current=page]:cursor-default hover:no-underline'
-
-/** Páginas que se muestran: números y 'inicio'/'fin' donde van los puntos suspensivos. `max` es 7 (normal) o 5 (estrecho). */
-export function paginasVisibles(actual, ultima, max = 7) {
-  if (ultima <= max) return Array.from({ length: ultima }, (_, i) => i + 1)
-  const bloque = max - 2 // páginas contiguas pegadas a un extremo
-  if (actual <= max - 3) return [...Array.from({ length: bloque }, (_, i) => i + 1), 'fin', ultima]
-  if (actual >= ultima - (max - 4)) return [1, 'inicio', ...Array.from({ length: bloque }, (_, i) => ultima - bloque + 1 + i)]
-  const mitad = (max - 5) / 2
-  return [1, 'inicio', ...Array.from({ length: max - 4 }, (_, i) => actual - mitad + i), 'fin', ultima]
-}
 
 function useEstrecho() {
   const ref = useRef(null)

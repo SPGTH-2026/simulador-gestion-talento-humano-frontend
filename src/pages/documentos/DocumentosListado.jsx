@@ -58,7 +58,7 @@ export default function DocumentosListado() {
     } finally {
       setCargando(false)
     }
-  }, [fichaId, busquedaDiferida])
+  }, [fichaId, busquedaDiferida, setPagina])
 
   useEffect(() => {
     cargarFichas()

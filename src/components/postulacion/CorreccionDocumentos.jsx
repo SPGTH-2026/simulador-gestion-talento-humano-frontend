@@ -1,4 +1,4 @@
-import { CLASE_CAJA_SUAVE, CLASE_TARJETA, CLASE_TITULO_SECCION } from '../../lib/estilos'
+import { CLASE_TARJETA, CLASE_TITULO_SECCION } from '../../lib/estilos'
 import { ESTADO_RONDA, MENSAJES_CERRADOS, nombreRonda, textoPlazo } from '../../lib/correcciones'
 import Boton from '../ui/Boton'
 import Etiqueta from '../ui/Etiqueta'

@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
-import Paginacion, { paginasVisibles } from './Paginacion'
+import Paginacion from './Paginacion'
+import { paginasVisibles } from '../../lib/paginasVisibles'
 
 afterEach(cleanup)
 const montar = (meta, extra = {}) => {
