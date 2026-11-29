@@ -4,7 +4,7 @@ import { EsqueletoDetalle } from '../ui/Esqueleto'
 
 // Bloque de usePanelDocumentosPostulacion movido a su propio hook. Recibe sus dependencias en `deps`.
 export function useVistaDocumentos(deps) {
-  const { convocatoria, correccionVigente, documentosConvocatoria, error, estado, idPostulacion, modoCorreccion, pideLibretaConv, sexo, skillsConvocatoriaNombres, user, ventana } = deps
+  const { convocatoria, correccionCargada = true, correccionVigente, documentosConvocatoria, error, estado, idPostulacion, modoCorreccion, pideLibretaConv, sexo, skillsConvocatoriaNombres, user, ventana } = deps
   // Vista normalizada que consumen las secciones: el estado real si existe, o
   // una síntesis desde detalle.documentos / detalle.skills si aún no hay
   // postulación (todo pendiente / No).
@@ -44,6 +44,11 @@ export function useVistaDocumentos(deps) {
     return (
       <EsqueletoDetalle texto="Cargando tus datos…" bloques={2} />
     )
+  }
+  // En la pantalla de corrección, hasta que llega la ronda no se dibuja nada real: sin ella saldrían avisos y un
+  // «no hay documentos marcados» que luego cambian por completo.
+  if (idPostulacion && modoCorreccion && estado && !correccionCargada) {
+    return <EsqueletoDetalle texto="Cargando la corrección…" bloques={2} />
   }
   if (idPostulacion && !estado && error) {
     return (

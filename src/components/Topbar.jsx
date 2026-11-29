@@ -15,8 +15,9 @@ import Rueda from './ui/Rueda'
 // dos líneas: el tramo anterior, pequeño y con enlace si lo tiene, sobre la
 // página actual. Desde 'sm' se ve la ruta completa en una sola línea.
 function Migas() {
-  const { pathname } = useLocation()
-  const tramos = migasDe(pathname)
+  const { pathname, state } = useLocation()
+  const { can } = useAuth()
+  const tramos = migasDe(pathname, { can, desde: state?.desde })
   // Con un solo tramo la ruta repetiría el título de la página; solo se muestra
   // cuando orienta (módulo / pantalla) o ofrece volver (detalle, edición).
   if (tramos.length <= 1) return <div className="min-w-0 flex-1" />

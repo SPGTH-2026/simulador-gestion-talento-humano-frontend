@@ -72,6 +72,7 @@ export default function Notificaciones() {
           singular="notificación"
           plural="notificaciones"
           etiqueta="Paginación de notificaciones"
+          ocupado={n.cargando}
           onPagina={n.setPagina}
           className="px-1"
         />

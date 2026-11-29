@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import Icono from './Icono'
+import Rueda from './Rueda'
 import { CLASE_TEXTO_SUAVE } from '../../lib/estilos'
 import { paginasVisibles } from '../../lib/paginasVisibles'
 
@@ -10,6 +11,7 @@ import { paginasVisibles } from '../../lib/paginasVisibles'
 //    un contenedor estrecho), así que no crece con el total ni se comprime para caber.
 //  - Resumen («Página x de y · n elementos») a la izquierda y la navegación agrupada a la derecha; en un contenedor estrecho, el
 //    resumen arriba y la navegación debajo.
+//  - Mientras llega otra página (`ocupado`) el resumen añade «Cargando…» con la rueda, en la misma línea (sin mover los controles).
 //  - Se usa aria-disabled y no 'disabled' en Anterior y Siguiente: al llegar a un extremo (o mientras llega la otra página) el botón con
 //    el foco no debe perderlo. Los clics se ignoran mientras está inactivo, así no se piden páginas en ráfaga.
 //  - Aspecto de enlaces de texto (como los números de Google): sin borde ni fondo; subrayado al pasar el puntero o al enfocar con teclado,
@@ -65,6 +67,12 @@ export default function Paginacion({ meta, singular, plural, etiqueta, ocupado =
           Página <span className="tabular-nums">{actual}</span> de <span className="tabular-nums">{ultima}</span>
           {' · '}
           <span className="tabular-nums">{total}</span> {nombre}
+          {ocupado && (
+            <span className="ml-2 inline-flex items-center gap-1.5 whitespace-nowrap text-sena-azul dark:text-sena-texto">
+              <Rueda className="size-3.5" />
+              Cargando…
+            </span>
+          )}
         </p>
         <ul className="flex flex-wrap items-center gap-x-0.5">
           <li>

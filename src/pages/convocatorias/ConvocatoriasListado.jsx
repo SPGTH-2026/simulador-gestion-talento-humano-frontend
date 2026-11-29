@@ -131,6 +131,7 @@ export default function ConvocatoriasListado() {
             singular="convocatoria"
             plural="convocatorias"
             etiqueta="Paginación de convocatorias"
+            ocupado={buscando}
             onPagina={irAPagina}
           />
         </Tarjeta>

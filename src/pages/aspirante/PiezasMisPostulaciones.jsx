@@ -50,6 +50,7 @@ export function BloqueConvocatoria({ convocatoria }) {
       ) : (
         <Link
           to={`/convocatorias/${convocatoria?.id}`}
+          state={{ desde: 'mis-postulaciones' }}
           title={convocatoria?.nombre ?? undefined}
           className={`line-clamp-2 min-h-[2.75rem] ${CLASE_ENLACE_TITULO}`}
         >

@@ -30,7 +30,7 @@ const marcaActual = (pathname, destino, activa) =>
 // onNavegar es opcional: en móvil el menú es un cajón y necesita cerrarse
 // cuando se elige una opción. Conserva la navegación normal del enlace.
 export default function SidebarItem({ item, onNavegar }) {
-  const { pathname } = useLocation()
+  const { pathname, state } = useLocation()
   const idPanel = useId()
   const hijos = item.children ?? []
   // Un módulo con un solo hijo visible no necesita acordeón: se muestra como
@@ -39,7 +39,7 @@ export default function SidebarItem({ item, onNavegar }) {
   const tieneHijos = hijos.length > 1 || item.acordeon === true
   // Opción del menú a la que pertenece la pantalla actual (detalle, edición y
   // alias incluidos), no solo la coincidencia exacta de la dirección.
-  const activo = destinoDeMenu(pathname)
+  const activo = destinoDeMenu(pathname, state?.desde)
   const hijoActivo = tieneHijos && hijos.some((hijo) => hijo.to === activo)
   const [abierto, setAbierto] = useState(hijoActivo)
 

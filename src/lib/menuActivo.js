@@ -19,6 +19,12 @@ export const ALIAS_DE_PANTALLA = [
   },
 ]
 
+// Desde dónde se abrió una pantalla que tiene varias entradas (router state `desde`). Hoy: el detalle de una convocatoria
+// abierto desde «Mis postulaciones», que no debe aparecer como si se hubiera entrado por «Convocatorias».
+export const DETALLE_CONVOCATORIA = /^\/convocatorias\/\d+$/
+const ORIGENES = { 'mis-postulaciones': { to: '/mis-postulaciones', texto: 'Mis postulaciones' } }
+export const origenDe = (desde) => ORIGENES[desde] ?? null
+
 const DESTINOS = menu.flatMap((item) => {
   if (item.children) return item.children.map((hijo) => hijo.to)
   return item.to ? [item.to] : []
@@ -26,7 +32,10 @@ const DESTINOS = menu.flatMap((item) => {
 
 // Devuelve el 'to' del menú que corresponde a la dirección, o null si ninguna
 // opción la contiene (por ejemplo /notificaciones, que se abre desde la campana).
-export function destinoDeMenu(pathname) {
+export function destinoDeMenu(pathname, desde) {
+  const origen = origenDe(desde)
+  if (origen && DETALLE_CONVOCATORIA.test(pathname)) return origen.to
+
   const alias = ALIAS_DE_PANTALLA.find(({ patron }) => patron.test(pathname))
   if (alias) return alias.destino
 

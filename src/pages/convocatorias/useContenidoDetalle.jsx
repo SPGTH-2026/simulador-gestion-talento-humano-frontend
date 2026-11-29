@@ -1,6 +1,7 @@
 import { useAccionesDetalle } from './useAccionesDetalle'
 import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
+import { origenDe } from '../../lib/menuActivo'
 import { detalleConvocatoria } from '../../api/convocatorias'
 import { listaMisPostulaciones } from '../../api/postulaciones'
 import { mensajeError } from '../../api/mensajeError'
@@ -19,6 +20,9 @@ import { CLASE_TARJETA } from '../../lib/estilos'
 // Lógica de ContenidoDetalle: estado, efectos y manejadores. Devuelve todo en un objeto (ctx) para la vista.
 export function useContenidoDetalle({ id }) {
   const navigate = useNavigate()
+  // Si se abrió desde «Mis postulaciones», volver lleva allí y no al listado de convocatorias.
+  const origen = origenDe(useLocation().state?.desde)
+  const volverA = origen?.to ?? '/convocatorias'
   const { user, can } = useAuth()
   const confirmar = useConfirmacion()
 
@@ -176,14 +180,15 @@ export function useContenidoDetalle({ id }) {
         </div>
 
         <div className="flex gap-2">
-          <Boton variante="fantasma" tamano="tactil" onClick={() => navigate('/convocatorias')}>
+          <Boton variante="fantasma" tamano="tactil" onClick={() => navigate(volverA)}>
             <Icono nombre="flechaIzquierda" className="size-4" />
-          Convocatorias
+            {origen?.texto ?? 'Convocatorias'}
           </Boton>
-          <Boton variante="contorno" tamano="tactil"
-            onClick={() => navigate('/mis-postulaciones')}>
-            Ver mis postulaciones
-          </Boton>
+          {!origen && (
+            <Boton variante="contorno" tamano="tactil" onClick={() => navigate('/mis-postulaciones')}>
+              Ver mis postulaciones
+            </Boton>
+          )}
         </div>
       </div>
     )
@@ -209,7 +214,7 @@ export function useContenidoDetalle({ id }) {
           >
             Reintentar
           </Boton>
-          <Boton variante="fantasma" tamano="tactil" onClick={() => navigate('/convocatorias')}>
+          <Boton variante="fantasma" tamano="tactil" onClick={() => navigate(volverA)}>
             <Icono nombre="flechaIzquierda" className="size-4" />
             Volver
           </Boton>
@@ -222,6 +227,7 @@ export function useContenidoDetalle({ id }) {
       ...useaccionesdetalleBloque,
       accionInferior,
       accionando,
+      volverA,
       accionesGestion,
       aplicarPostulacion,
       avanzarEstado,

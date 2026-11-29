@@ -32,7 +32,7 @@ export function usePanelDocumentosPostulacion({
   const { idPostulacion, estado, error, setError, asegurar, idVigente, releerEstado } = documentos
 
   const correccionPanel = usePanelCorreccion({ idPostulacion, rol, onCorreccionEnviada, setError })
-  const { correccion, marcados, infoCorreccion, correccionVigente, corregidos, enviandoCorreccion, enviarCorreccionAhora, releerCorreccion } = correccionPanel
+  const { cargada: correccionCargada, correccion, marcados, infoCorreccion, correccionVigente, corregidos, enviandoCorreccion, enviarCorreccionAhora, releerCorreccion } = correccionPanel
 
   const { sexo } = usePanelPerfilSexo({ estado })
   const visor = usePanelVerDocumentos({ idPostulacion })
@@ -79,6 +79,7 @@ export function usePanelDocumentosPostulacion({
 
   const vistaDocs = useVistaDocumentos({
     convocatoria,
+    correccionCargada,
     correccionVigente,
     documentosConvocatoria,
     error,

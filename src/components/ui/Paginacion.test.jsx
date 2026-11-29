@@ -68,4 +68,12 @@ describe('Paginación numerada', () => {
     montar({ current_page: 1, last_page: 3, total: 30 }, { plural: 'candidatos listos para la decisión final de la convocatoria con un nombre larguísimo' })
     expect(screen.getByRole('navigation', { name: 'Páginas' }).querySelector('p').className).toContain('overflow-wrap:anywhere')
   })
+
+  it('mientras llega otra página dice «Cargando…» junto al resumen', () => {
+    montar({ current_page: 1, last_page: 3, total: 30 })
+    expect(screen.queryByText('Cargando…')).toBeNull()
+    cleanup()
+    montar({ current_page: 1, last_page: 3, total: 30 }, { ocupado: true })
+    expect(screen.getByText('Cargando…')).toBeTruthy()
+  })
 })
