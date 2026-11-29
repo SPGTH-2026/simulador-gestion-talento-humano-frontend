@@ -14,6 +14,8 @@ export function usePanelEstadoDocumentos({ postulacionId, miPostulacion, convoca
   const [error, setError] = useState('')
   // Promesa de creación en vuelo: una sola creación de borrador a la vez.
   const creandoRef = useRef(null)
+  // Lectura inicial en vuelo por id: un segundo disparo del efecto (StrictMode en desarrollo) comparte la misma petición.
+  const lecturaRef = useRef({ id: null, promesa: null })
 
   const aplicarEstado = useCallback(
     (data) => {
@@ -30,7 +32,8 @@ export function usePanelEstadoDocumentos({ postulacionId, miPostulacion, convoca
     if (!idPostulacion || yaLeido(idPostulacion)) return undefined
 
     let activo = true
-    leerEstado(idPostulacion)
+    if (lecturaRef.current.id !== idPostulacion) lecturaRef.current = { id: idPostulacion, promesa: leerEstado(idPostulacion) }
+    lecturaRef.current.promesa
       .then(() => {
         if (activo) setError('')
       })

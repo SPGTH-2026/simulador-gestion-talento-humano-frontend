@@ -1,10 +1,12 @@
 import { useMemo } from 'react'
 import { CODIGO_LIBRETA_MILITAR, motivoNoEditable } from '../../lib/postulacionDocumentos'
 import { EsqueletoDetalle } from '../ui/Esqueleto'
+import Boton from '../ui/Boton'
+import EsqueletoCorreccion from './EsqueletoCorreccion'
 
 // Bloque de usePanelDocumentosPostulacion movido a su propio hook. Recibe sus dependencias en `deps`.
 export function useVistaDocumentos(deps) {
-  const { convocatoria, correccionCargada = true, correccionVigente, documentosConvocatoria, error, estado, idPostulacion, modoCorreccion, pideLibretaConv, sexo, skillsConvocatoriaNombres, user, ventana } = deps
+  const { convocatoria, correccionCargada = true, errorCorreccion = '', reintentarCorreccion, correccionVigente, documentosConvocatoria, error, estado, idPostulacion, modoCorreccion, pideLibretaConv, sexo, skillsConvocatoriaNombres, user, ventana } = deps
   // Vista normalizada que consumen las secciones: el estado real si existe, o
   // una síntesis desde detalle.documentos / detalle.skills si aún no hay
   // postulación (todo pendiente / No).
@@ -41,14 +43,22 @@ export function useVistaDocumentos(deps) {
 
   // Sin estado todavía: mientras llega el GET, o el error de acceso.
   if (idPostulacion && !estado && !error) {
-    return (
-      <EsqueletoDetalle texto="Cargando tus datos…" bloques={2} />
-    )
+    return modoCorreccion ? <EsqueletoCorreccion texto="Cargando la corrección…" /> : <EsqueletoDetalle texto="Cargando tus datos…" bloques={2} />
   }
   // En la pantalla de corrección, hasta que llega la ronda no se dibuja nada real: sin ella saldrían avisos y un
   // «no hay documentos marcados» que luego cambian por completo.
+  if (idPostulacion && modoCorreccion && estado && errorCorreccion) {
+    return (
+      <div role="alert" className="flex flex-col items-start gap-3 rounded bg-red-100 p-4 text-sm text-red-700 dark:bg-red-950 dark:text-red-300">
+        <p>{errorCorreccion}</p>
+        <Boton variante="contorno" tamano="tactil" onClick={reintentarCorreccion}>
+          Reintentar
+        </Boton>
+      </div>
+    )
+  }
   if (idPostulacion && modoCorreccion && estado && !correccionCargada) {
-    return <EsqueletoDetalle texto="Cargando la corrección…" bloques={2} />
+    return <EsqueletoCorreccion texto="Cargando la corrección…" />
   }
   if (idPostulacion && !estado && error) {
     return (

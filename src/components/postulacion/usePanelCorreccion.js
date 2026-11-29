@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { obtenerCorreccion, enviarCorreccion } from '../../api/postulacionesDocumentos'
 import { mensajeError } from '../../api/mensajeError'
 
@@ -11,22 +11,40 @@ export function usePanelCorreccion({ idPostulacion, rol, onCorreccionEnviada, se
   // Postulación cuya corrección ya respondió el servidor (con datos o con error). Mientras no coincida con la actual, la
   // pantalla de corrección muestra su esqueleto: sin la ronda no se puede saber qué se corrige ni si se puede editar.
   const [resuelta, setResuelta] = useState(null)
+  // Si la ronda no se pudo leer NO es «sin correcciones»: se dice y se deja reintentar. {id, mensaje} para que un error de otra
+  // postulación no se arrastre a esta.
+  const [fallo, setFallo] = useState(null)
+  const [intento, setIntento] = useState(0)
+  // Lectura en vuelo por postulación: si el efecto se ejecuta dos veces seguidas (StrictMode en desarrollo) comparte UNA petición.
+  const enVuelo = useRef({ clave: null, promesa: null })
 
   useEffect(() => {
     let activo = true
     if (!idPostulacion || rol !== 'aspirante') return undefined
-    obtenerCorreccion(idPostulacion)
+    const clave = `${idPostulacion}|${intento}`
+    if (enVuelo.current.clave !== clave) enVuelo.current = { clave, promesa: obtenerCorreccion(idPostulacion) }
+    enVuelo.current.promesa
       .then((c) => {
-        if (activo) setCorreccion(c)
+        if (!activo) return
+        setCorreccion(c)
+        setFallo(null)
       })
-      .catch(() => {})
+      .catch((e) => {
+        if (activo) setFallo({ id: idPostulacion, mensaje: mensajeError(e) })
+      })
       .finally(() => {
         if (activo) setResuelta(idPostulacion)
       })
     return () => {
       activo = false
     }
-  }, [idPostulacion, rol])
+  }, [idPostulacion, rol, intento])
+
+  const reintentar = useCallback(() => {
+    setResuelta(null)
+    setFallo(null)
+    setIntento((n) => n + 1)
+  }, [])
 
   // Salen de la RONDA actual (la fija el servidor): los marcados al pedirla y los que ya cambiaron de archivo desde entonces.
   // Un archivo que ya existía antes de la solicitud no cuenta como corregido.
@@ -67,8 +85,12 @@ export function usePanelCorreccion({ idPostulacion, rol, onCorreccionEnviada, se
 
   const cargada = !idPostulacion || rol !== 'aspirante' || resuelta === idPostulacion
 
+  const errorCarga = fallo && fallo.id === idPostulacion ? fallo.mensaje : ''
+
   return {
     cargada,
+    errorCarga,
+    reintentar,
     correccion,
     marcados,
     infoCorreccion,
