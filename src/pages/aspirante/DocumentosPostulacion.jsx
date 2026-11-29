@@ -38,7 +38,7 @@ function Contenido({ postulacionId, modoCorreccion }) {
     })
 
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-4">
+    <div className={`mx-auto flex w-full flex-col gap-4 ${modoCorreccion ? '' : 'max-w-3xl'}`}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Boton
           variante="fantasma"

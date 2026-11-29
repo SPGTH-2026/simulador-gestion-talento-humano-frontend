@@ -6,7 +6,7 @@ import Icono from '../ui/Icono'
 import SeccionDocumentosRequeridos from './SeccionDocumentosRequeridos'
 import SeccionEnviarPostulacion from './SeccionEnviarPostulacion'
 import SeccionSkills from './SeccionSkills'
-import { EnvioCorreccion, ResumenCorreccion } from './CorreccionDocumentos'
+import { DisposicionCorreccion, EnvioCorreccion, ObservacionesCorreccion, ResumenCorreccion } from './CorreccionDocumentos'
 import { usePostulacion } from './contextoPostulacion'
 
 // Las secciones de la postulación del aspirante. Todas leen el mismo estado (ProveedorPostulacion), así que pueden ir en
@@ -83,8 +83,9 @@ export function PestanaDocumentos({ conAvisos = true }) {
   const motivoVolverAhora = datosPendientes ? 'Completa y autoriza tus datos personales para volver a postularte.' : motivoVolver
   if (irA && (sinDatos || datosPendientes) && (!vista.postulacion?.id || esBorrador)) return <DocumentosBloqueados irA={irA} />
 
-  return (
-    <div className="flex flex-col gap-4">
+  const conLateral = modoCorreccion && correccion
+  const cuerpo = (
+    <>
       {conAvisos && <AvisosPostulacion />}
 
       {irA && (
@@ -116,9 +117,7 @@ export function PestanaDocumentos({ conAvisos = true }) {
 
       {!modoCorreccion && <IndicadorCompletitud estado={vista} />}
 
-      {modoCorreccion && correccion && (
-        <ResumenCorreccion resumen={correccion.correccion} total={marcados.size} corregidos={corregidos} />
-      )}
+      {conLateral && <ObservacionesCorreccion resumen={correccion.correccion} />}
 
       <SeccionDocumentosRequeridos
         vista={vista}
@@ -186,6 +185,15 @@ export function PestanaDocumentos({ conAvisos = true }) {
           </div>
         </div>
       )}
-    </div>
+    </>
+  )
+
+  if (!conLateral) return <div className="flex flex-col gap-4">{cuerpo}</div>
+  return (
+    <DisposicionCorreccion
+      lateral={<ResumenCorreccion resumen={correccion.correccion} total={marcados.size} corregidos={corregidos} />}
+    >
+      {cuerpo}
+    </DisposicionCorreccion>
   )
 }
