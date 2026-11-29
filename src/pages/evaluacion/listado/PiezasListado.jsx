@@ -22,7 +22,8 @@ export function EsqueletoListado({ texto }) {
           { texto: 'Evaluación' },
           { texto: 'Acciones', clase: 'text-center' },
         ]}
-        plantilla="grid-cols-[26%_minmax(0,1fr)_9.5rem_5.5rem_11rem_7rem]"
+        // Mismos anchos que las columnas de la tabla real (w-48, w-28, w-44, w-28): con menos, el encabezado en mayúsculas se montaba sobre el siguiente.
+        plantilla="grid-cols-[26%_minmax(0,1fr)_12rem_7rem_11rem_7rem]"
         pie
         textoPie={texto}
         className="hidden @min-[940px]:block"
