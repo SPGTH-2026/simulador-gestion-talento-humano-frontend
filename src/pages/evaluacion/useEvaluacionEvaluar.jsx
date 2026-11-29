@@ -6,7 +6,7 @@ import { obtenerEvaluacion, guardarEvaluacion } from '../../api/evaluaciones'
 import { mensajeError } from '../../api/mensajeError'
 import { IconoFlechaIzquierda } from '../../components/convocatorias/Iconos'
 import Boton from '../../components/ui/Boton'
-import { EsqueletoDetalle } from '../../components/ui/Esqueleto'
+import EsqueletoEvaluacion from './EsqueletoEvaluacion'
 import { MensajeError } from '../../components/ui/Mensaje'
 import { useConfirmacion } from '../../hooks/useConfirmacion'
 import useVisorDocumento from '../../hooks/useVisorDocumento'
@@ -286,7 +286,7 @@ export function useEvaluacionEvaluar() {
     return (
       <div className="flex flex-col gap-4">
         {volverAlListado}
-        <EsqueletoDetalle texto="Cargando evaluación…" bloques={3} />
+        <EsqueletoEvaluacion texto="Cargando evaluación…" />
       </div>
     )
   }

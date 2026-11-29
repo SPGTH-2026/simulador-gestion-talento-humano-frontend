@@ -25,10 +25,11 @@ export function EsqueletoListado({ texto }) {
         // Mismos anchos que las columnas de la tabla real (w-48, w-28, w-44, w-28): con menos, el encabezado en mayúsculas se montaba sobre el siguiente.
         plantilla="grid-cols-[26%_minmax(0,1fr)_12rem_7rem_11rem_7rem]"
         pie
+        pieArriba
         textoPie={texto}
         className="hidden @min-[940px]:block"
       />
-      <EsqueletoTarjetas texto={texto} n={3} pie textoPie={texto} className="@min-[940px]:hidden" />
+      <EsqueletoTarjetas texto={texto} n={3} pie pieArriba textoPie={texto} className="@min-[940px]:hidden" />
     </>
   )
 }

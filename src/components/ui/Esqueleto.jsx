@@ -116,12 +116,17 @@ export function EsqueletoLista({ texto, filas = 5, avatar = true, tarjeta = fals
 //    estilo real; solo las filas son esqueleto. Cada uno es { texto, clase, tipo }, con tipo 'persona' (por defecto la primera), 'casilla' o 'hueco': 'clase' son sus ajustes de ancho o visibilidad (hidden
 //    @min-[720px]:block, text-right…) y se aplican también a la celda de las filas. 'plantilla' es la clase de rejilla de columnas.
 //    Las columnas que dependen de la modalidad o de permisos que aún no se conocen simplemente no se pasan: no se inventan.
-//  - 'pie' reserva la línea del total bajo la tarjeta (gap-4 como en las pantallas); 'textoPie' la rellena con el texto de carga. No
+//  - 'pie' reserva la línea del total bajo la tarjeta (gap-4 como en las pantallas); con 'pieArriba' va encima de la tabla; 'textoPie' la rellena con el texto de carga. No
 //    dibuja botones de página: aún no se sabe si habrá más de una ni cuántos resultados hay.
-export function EsqueletoTabla({ texto, filas = 5, columnas = 3, encabezados, plantilla = '', pie = false, textoPie, className = '' }) {
+export function EsqueletoTabla({ texto, filas = 5, columnas = 3, encabezados, plantilla = '', pie = false, pieArriba = false, textoPie, className = '' }) {
   const celda = 'px-3 first:pl-4 last:pr-4'
   return (
     <CargaInicial texto={texto} className={className}>
+      {pie && pieArriba && (
+        <div className="mb-3 px-1">
+          <LineaTotal textoPie={textoPie} />
+        </div>
+      )}
       <div className={CLASE_TARJETA_PLANA + ' overflow-hidden'}>
         {encabezados ? (
           <>
@@ -168,7 +173,7 @@ export function EsqueletoTabla({ texto, filas = 5, columnas = 3, encabezados, pl
           </>
         )}
       </div>
-      {pie && (
+      {pie && !pieArriba && (
         <div className="mt-4 px-1">
           <LineaTotal textoPie={textoPie} />
         </div>
@@ -182,10 +187,15 @@ export function EsqueletoTabla({ texto, filas = 5, columnas = 3, encabezados, pl
 // dejar media fila vacía. 'unaColumna' fuerza una sola columna (listados de tarjetas a todo el ancho).
 // 'rejilla' y 'clasesItem' permiten a una pantalla con rejilla propia (por ancho de ventana) decir cuántas tarjetas se ven en cada ancho.
 // 'claseTarjeta' (p. ej. un alto mínimo) acerca el esqueleto al alto real de las tarjetas de esa pantalla.
-export function EsqueletoTarjetas({ texto, n = 3, unaColumna = false, rejilla, clasesItem, claseTarjeta = '', pie = false, textoPie, className = '' }) {
+export function EsqueletoTarjetas({ texto, n = 3, unaColumna = false, rejilla, clasesItem, claseTarjeta = '', pie = false, pieArriba = false, textoPie, className = '' }) {
   const extra = !unaColumna && !rejilla && n % 2 === 1
   return (
     <CargaInicial texto={texto} className={className}>
+      {pie && pieArriba && (
+        <div className="mb-3 px-1">
+          <LineaTotal textoPie={textoPie} />
+        </div>
+      )}
       <ul className={rejilla ?? (unaColumna ? 'flex flex-col gap-3' : 'grid gap-4 @min-[600px]:grid-cols-2 @min-[940px]:grid-cols-3')}>
         {Array.from({ length: n + (extra ? 1 : 0) }, (_, i) => (
           <li
@@ -205,7 +215,7 @@ export function EsqueletoTarjetas({ texto, n = 3, unaColumna = false, rejilla, c
           </li>
         ))}
       </ul>
-      {pie && (
+      {pie && !pieArriba && (
         <div className="mt-4 px-1">
           <LineaTotal textoPie={textoPie} />
         </div>
