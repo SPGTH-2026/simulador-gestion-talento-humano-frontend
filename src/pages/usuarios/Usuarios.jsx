@@ -14,7 +14,7 @@ import { CLASE_FILA, CLASE_CAMPO, CLASE_INPUT, CLASE_LABEL, CLASE_TABLA, CLASE_T
 
 export default function Usuarios() {
   const ctx = useUsuarios()
-  const { alternarActivo, cargando, editandoId, empezarEdicion, error, errorFichas, errorLista, errores, exito, fichas, filtroFicha, filtroRol, form, guardando, guardar, hayFiltros, limpiarFiltros, meta, rolesPermitidos, setEditandoId, setFiltroFicha, setFiltroRol, setForm, setIntento, setPagina, setTermino, termino, user, usuarios } = ctx
+  const { alternarActivo, cargando, editandoId, empezarEdicion, error, errorFichas, errorLista, errores, exito, fichas, filtroFicha, filtroRol, form, guardando, guardar, hayFiltros, limpiarFiltros, meta, pagina, rolesPermitidos, setEditandoId, setFiltroFicha, setFiltroRol, setForm, setIntento, setPagina, setTermino, termino, user, usuarios } = ctx
   return (
     <div className="flex flex-col gap-4">
       <h1 className={CLASE_TITULO_PAGINA}>Usuarios y Roles</h1>
@@ -291,6 +291,7 @@ export default function Usuarios() {
         singular="usuario"
         plural="usuarios"
         etiqueta="Paginación de usuarios"
+        ocupado={meta.current_page !== pagina}
         onPagina={setPagina}
         className="px-1"
       />

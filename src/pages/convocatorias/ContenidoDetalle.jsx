@@ -8,14 +8,14 @@ export default function ContenidoDetalle({ id }) {
   const ctx = useContenidoDetalle({ id })
   // Mientras carga, falla o no está abierto, el hook devuelve la propia pantalla (un elemento de React) y no el contexto.
   if (ctx === null || isValidElement(ctx)) return ctx
-  const { accionInferior, accionesGestion, aplicarPostulacion, detalle, errorAccion, estadoPostulacion, mostrarPanel, navigate } = ctx
+  const { accionInferior, accionesGestion, aplicarPostulacion, detalle, errorAccion, estadoPostulacion, mostrarPanel, navigate, volverA } = ctx
   return (
     <>
       <DetalleConvocatoria
         convocatoria={detalle}
         accionesGestion={accionesGestion}
         errorAccion={errorAccion}
-        onVolver={() => navigate('/convocatorias')}
+        onVolver={() => navigate(volverA)}
         envolverPostulacion={
           mostrarPanel
             ? (pestanas) => (

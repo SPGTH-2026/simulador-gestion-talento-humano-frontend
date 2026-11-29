@@ -8,6 +8,9 @@ export function usePanelCorreccion({ idPostulacion, rol, onCorreccionEnviada, se
   // Respuesta del servidor sobre la corrección (null si no hay ninguna pendiente).
   const [correccion, setCorreccion] = useState(null)
   const [enviandoCorreccion, setEnviandoCorreccion] = useState(false)
+  // Postulación cuya corrección ya respondió el servidor (con datos o con error). Mientras no coincida con la actual, la
+  // pantalla de corrección muestra su esqueleto: sin la ronda no se puede saber qué se corrige ni si se puede editar.
+  const [resuelta, setResuelta] = useState(null)
 
   useEffect(() => {
     let activo = true
@@ -17,6 +20,9 @@ export function usePanelCorreccion({ idPostulacion, rol, onCorreccionEnviada, se
         if (activo) setCorreccion(c)
       })
       .catch(() => {})
+      .finally(() => {
+        if (activo) setResuelta(idPostulacion)
+      })
     return () => {
       activo = false
     }
@@ -59,7 +65,10 @@ export function usePanelCorreccion({ idPostulacion, rol, onCorreccionEnviada, se
     [rol],
   )
 
+  const cargada = !idPostulacion || rol !== 'aspirante' || resuelta === idPostulacion
+
   return {
+    cargada,
     correccion,
     marcados,
     infoCorreccion,

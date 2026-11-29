@@ -11,7 +11,7 @@ import { BloqueConvocatoria, BloqueEstadoPostulacion, BloqueAcciones } from './P
 
 export default function MisPostulaciones() {
   const ctx = useMisPostulaciones()
-  const { cargando, contexto, error, exito, meta, pausaExito, postulaciones, setPagina, total, totalPaginas } = ctx
+  const { cargando, contexto, error, exito, meta, pagina, pausaExito, postulaciones, setPagina, total, totalPaginas } = ctx
   return (
     <div className="flex flex-col gap-4">
       <div>
@@ -151,6 +151,7 @@ export default function MisPostulaciones() {
           singular="postulación"
           plural="postulaciones"
           etiqueta="Paginación de postulaciones"
+          ocupado={meta.current_page != null && meta.current_page !== pagina}
           onPagina={setPagina}
           className="px-1"
         />

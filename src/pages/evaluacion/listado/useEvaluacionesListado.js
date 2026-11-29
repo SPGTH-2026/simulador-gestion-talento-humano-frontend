@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useAuth } from '../../../auth/useAuth'
 import { listaEvaluaciones } from '../../../api/evaluaciones'
 import { mensajeError } from '../../../api/mensajeError'
+import useEstadoRecordado from '../../../hooks/useEstadoRecordado'
 
 // Lógica del listado de evaluaciones: filtros (búsqueda, ficha, convocatoria y página), la consulta al servidor
 // (las respuestas viejas se descartan), el refresco del avance de los evaluadores y el resumen de filtros activos.
@@ -17,11 +18,12 @@ export function useEvaluacionesListado() {
   const [fichas, setFichas] = useState([])
   const [meta, setMeta] = useState({ current_page: 1, last_page: 1, total: 0 })
 
-  const [termino, setTermino] = useState('')
-  const [busqueda, setBusqueda] = useState('')
-  const [filtroConvocatoria, setFiltroConvocatoria] = useState('')
-  const [filtroFicha, setFiltroFicha] = useState('')
-  const [pagina, setPagina] = useState(1)
+  // Se recuerdan al abrir un aspirante y volver (ver useEstadoRecordado).
+  const [termino, setTermino] = useEstadoRecordado('evaluacion:termino', '')
+  const [busqueda, setBusqueda] = useState(termino)
+  const [filtroConvocatoria, setFiltroConvocatoria] = useEstadoRecordado('evaluacion:convocatoria', '')
+  const [filtroFicha, setFiltroFicha] = useEstadoRecordado('evaluacion:ficha', '')
+  const [pagina, setPagina] = useEstadoRecordado('evaluacion:pagina', 1)
   // Cambia cada cierto tiempo para volver a consultar el avance de los
   // evaluadores sin recargar la página. No es una consulta nueva para el
   // usuario: no muestra esqueleto ni indicador, solo actualiza las filas.
@@ -44,12 +46,13 @@ export function useEvaluacionesListado() {
   const [resuelta, setResuelta] = useState(null)
 
   useEffect(() => {
+    if (termino === busqueda) return undefined // sin cambio (también al montar con la búsqueda recordada): no se vuelve a la página 1
     const t = setTimeout(() => {
       setBusqueda(termino)
       setPagina(1)
     }, 300)
     return () => clearTimeout(t)
-  }, [termino])
+  }, [termino, busqueda, setPagina])
 
   useEffect(() => {
     const actualizar = () => {
@@ -81,6 +84,8 @@ export function useEvaluacionesListado() {
         if (!vigente) return
         setFilas(res.data)
         setMeta(res.meta)
+        // Una página recordada que ya no existe (hay menos resultados) vuelve a la última.
+        if ((res.meta?.last_page ?? 1) < pagina) setPagina(Math.max(res.meta.last_page, 1))
         if (Array.isArray(res.meta?.convocatorias)) setConvocatorias(res.meta.convocatorias)
         if (Array.isArray(res.meta?.fichas)) setFichas(res.meta.fichas)
         setError('')
@@ -97,7 +102,7 @@ export function useEvaluacionesListado() {
     return () => {
       vigente = false
     }
-  }, [clave, numero, pagina, busqueda, filtroConvocatoria, filtroFicha, refresco])
+  }, [clave, numero, pagina, busqueda, filtroConvocatoria, filtroFicha, refresco, setPagina])
 
   // "Buscando" incluye la consulta en curso y los 300 ms de espera mientras se
   // escribe: durante ese tiempo no se puede afirmar que no hay resultados.

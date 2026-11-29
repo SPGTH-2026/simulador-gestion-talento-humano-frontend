@@ -1,6 +1,7 @@
 import { useAccionesDetalle } from './useAccionesDetalle'
 import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
+import { origenDe } from '../../lib/menuActivo'
 import { detalleConvocatoria } from '../../api/convocatorias'
 import { listaMisPostulaciones } from '../../api/postulaciones'
 import { mensajeError } from '../../api/mensajeError'
@@ -19,6 +20,9 @@ import { CLASE_TARJETA } from '../../lib/estilos'
 // Lógica de ContenidoDetalle: estado, efectos y manejadores. Devuelve todo en un objeto (ctx) para la vista.
 export function useContenidoDetalle({ id }) {
   const navigate = useNavigate()
+  // Si se abrió desde «Mis postulaciones», volver lleva allí y no al listado de convocatorias.
+  const origen = origenDe(useLocation().state?.desde)
+  const volverA = origen?.to ?? '/convocatorias'
   const { user, can } = useAuth()
   const confirmar = useConfirmacion()
 
@@ -109,8 +113,19 @@ export function useContenidoDetalle({ id }) {
   if (noPublicada) {
     const conv = noPublicada.convocatoria
     return (
-      <div className="flex flex-col gap-4">
-        <div className={`${CLASE_TARJETA} max-w-2xl p-6`}>
+      <div className="mx-auto flex w-full max-w-5xl flex-col gap-4">
+        <div className="flex flex-wrap items-center gap-2">
+          <Boton variante="fantasma" tamano="tactil" onClick={() => navigate(volverA)}>
+            <Icono nombre="flechaIzquierda" className="size-4" />
+            {origen?.texto ?? 'Convocatorias'}
+          </Boton>
+          {!origen && (
+            <Boton variante="contorno" tamano="tactil" onClick={() => navigate('/mis-postulaciones')}>
+              Ver mis postulaciones
+            </Boton>
+          )}
+        </div>
+        <div className={`${CLASE_TARJETA} p-6`}>
           <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-sena-texto-suave">
             Convocatoria
           </p>
@@ -118,7 +133,7 @@ export function useContenidoDetalle({ id }) {
             {conv?.nombre ?? 'Convocatoria'}
           </h1>
 
-          <dl className="mt-4 grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
+          <dl className="mt-4 grid grid-cols-1 gap-x-6 gap-y-4 text-sm sm:grid-cols-2 lg:grid-cols-4">
             <div>
               <dt className="font-semibold text-slate-600 dark:text-sena-texto-suave">Cargo</dt>
               <dd className="mt-0.5 text-slate-700 dark:text-sena-texto">{conv?.cargo ?? '—'}</dd>
@@ -174,17 +189,6 @@ export function useContenidoDetalle({ id }) {
             disponible. Tu postulación sigue visible en Mis postulaciones.
           </p>
         </div>
-
-        <div className="flex gap-2">
-          <Boton variante="fantasma" tamano="tactil" onClick={() => navigate('/convocatorias')}>
-            <Icono nombre="flechaIzquierda" className="size-4" />
-          Convocatorias
-          </Boton>
-          <Boton variante="contorno" tamano="tactil"
-            onClick={() => navigate('/mis-postulaciones')}>
-            Ver mis postulaciones
-          </Boton>
-        </div>
       </div>
     )
   }
@@ -209,7 +213,7 @@ export function useContenidoDetalle({ id }) {
           >
             Reintentar
           </Boton>
-          <Boton variante="fantasma" tamano="tactil" onClick={() => navigate('/convocatorias')}>
+          <Boton variante="fantasma" tamano="tactil" onClick={() => navigate(volverA)}>
             <Icono nombre="flechaIzquierda" className="size-4" />
             Volver
           </Boton>
@@ -222,6 +226,7 @@ export function useContenidoDetalle({ id }) {
       ...useaccionesdetalleBloque,
       accionInferior,
       accionando,
+      volverA,
       accionesGestion,
       aplicarPostulacion,
       avanzarEstado,

@@ -43,15 +43,16 @@ export function BloqueConvocatoria({ convocatoria }) {
       {cerrada ? (
         <span
           title={convocatoria?.nombre ?? undefined}
-          className="line-clamp-2 block min-h-[2.75rem] font-semibold text-slate-700 dark:text-sena-texto"
+          className="line-clamp-2 block font-semibold text-slate-700 dark:text-sena-texto"
         >
           {convocatoria?.nombre ?? '—'}
         </span>
       ) : (
         <Link
           to={`/convocatorias/${convocatoria?.id}`}
+          state={{ desde: 'mis-postulaciones' }}
           title={convocatoria?.nombre ?? undefined}
-          className={`line-clamp-2 min-h-[2.75rem] ${CLASE_ENLACE_TITULO}`}
+          className={`line-clamp-2 min-h-0! -my-1.5 py-1.5 ${CLASE_ENLACE_TITULO}`}
         >
           {convocatoria?.nombre ?? '—'}
         </Link>
@@ -59,7 +60,7 @@ export function BloqueConvocatoria({ convocatoria }) {
       {secundaria && (
         <p
           title={secundaria}
-          className="mt-0.5 line-clamp-1 text-sm text-slate-600 dark:text-sena-texto-suave"
+          className="relative mt-0.5 line-clamp-1 text-sm text-slate-600 dark:text-sena-texto-suave"
         >
           {secundaria}
         </p>
