@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom'
 import Icono from '../ui/Icono'
 import { CLASE_CHIP, CLASE_TEXTO_PARTIDO, CLASE_TEXTO_SUAVE } from '../../lib/estilos'
 import { accionDeNotificacion, mensajeDeNotificacion } from '../../lib/notificaciones'
-import { formatearFechaHora } from '../../lib/ventanaPostulacion'
+import { formatearFechaHoraExacta } from '../../lib/ventanaPostulacion'
 
 // Una notificación, igual en el panel de la campana y en la página. Orden: título, mensaje, fecha y acciones.
 // - La tarjeta NO es un botón: las acciones son enlaces de texto pequeños y hermanos entre sí (subrayan solo al pasar el puntero; con teclado se ve el anillo de foco). «Ver citación» (según el destino) es un
@@ -40,7 +40,7 @@ export default function FilaNotificacion({ item, onAbrir, onMarcar, onOcultar, o
           {sinLeer && <span className={CLASE_CHIP} aria-hidden="true">Nueva</span>}
         </span>
         <span className={`${compacta ? 'line-clamp-2' : 'block'} text-sm ${CLASE_TEXTO_SUAVE} ${CLASE_TEXTO_PARTIDO}`}>{mensajeDeNotificacion(item)}</span>
-        <time dateTime={item.created_at} className={`block text-xs ${CLASE_TEXTO_SUAVE}`}>{formatearFechaHora(item.created_at)}</time>
+        <time dateTime={item.created_at} className={`block text-xs ${CLASE_TEXTO_SUAVE}`}>{formatearFechaHoraExacta(item.created_at).replace(' ', ' · ')}</time>
         {hayAcciones && (
           <span className="-mb-2 flex flex-wrap gap-x-4">
             {accion && (
