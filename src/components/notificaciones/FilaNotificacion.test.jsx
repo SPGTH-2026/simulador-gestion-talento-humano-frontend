@@ -31,3 +31,19 @@ describe('hora de la notificación', () => {
     expect(document.querySelector('time').getAttribute('dateTime')).toBe('2026-11-29T19:35:00+00:00')
   })
 })
+
+describe('aviso de corrección enviada', () => {
+  it('con destino ofrece «Revisar corrección» y el enlace abre la revisión de esa postulación', () => {
+    render(
+      <MemoryRouter>
+        <FilaNotificacion
+          item={{ ...item('2026-11-29T19:35:00+00:00'), url: '/evaluacion/evaluar/504' }}
+          onLeer={() => {}}
+          onOcultar={() => {}}
+          onRestaurar={() => {}}
+        />
+      </MemoryRouter>,
+    )
+    expect(screen.getByRole('link', { name: /Revisar corrección/ }).getAttribute('href')).toBe('/evaluacion/evaluar/504')
+  })
+})

@@ -12,6 +12,7 @@ const ACCIONES_POR_RUTA = [
 export function accionDeNotificacion(item) {
   if (!item.url) return null
   if (item.tipo === 'citacion') return 'Ver citación'
+  if (item.tipo === 'correccion_respondida' && item.url.startsWith('/evaluacion/evaluar')) return 'Revisar corrección'
   return ACCIONES_POR_RUTA.find(([ruta]) => item.url.startsWith(ruta))?.[1] ?? 'Abrir'
 }
 
