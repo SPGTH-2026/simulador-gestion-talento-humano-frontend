@@ -1,3 +1,4 @@
+import useEstadoRecordado from '../../hooks/useEstadoRecordado'
 import { useEffect, useState } from 'react'
 import useAvisoTransitorio from '../../hooks/useAvisoTransitorio'
 import { useLocation, useNavigate } from 'react-router-dom'
@@ -12,7 +13,7 @@ export function useMisPostulaciones() {
   const location = useLocation()
   const [postulaciones, setPostulaciones] = useState([])
   const [meta, setMeta] = useState({})
-  const [pagina, setPagina] = useState(1)
+  const [pagina, setPagina] = useEstadoRecordado('mis-postulaciones:pagina', 1)
   const [cargando, setCargando] = useState(true)
   const [error, setError] = useState('')
   // Mensaje de éxito que llega al volver de enviar la postulación (router state).
@@ -33,6 +34,8 @@ export function useMisPostulaciones() {
         if (!activo) return
         setPostulaciones(res.data ?? [])
         setMeta(res.meta ?? {})
+        // Una página recordada que ya no existe (hay menos resultados) vuelve a la última.
+        if ((res.meta?.last_page ?? 1) < pagina) setPagina(Math.max(res.meta.last_page, 1))
         setError('')
       })
       .catch((e) => {
@@ -44,7 +47,7 @@ export function useMisPostulaciones() {
     return () => {
       activo = false
     }
-  }, [pagina, recarga])
+  }, [pagina, recarga, setPagina])
 
   // Descarta un borrador o retira una postulada (mismo destino 'retirada') o
   // reabre una retirada (destino 'borrador'). Devuelve la postulación actualizada

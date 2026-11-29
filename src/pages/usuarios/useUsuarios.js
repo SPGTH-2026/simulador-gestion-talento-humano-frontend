@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import useEstadoRecordado from '../../hooks/useEstadoRecordado'
 import { useAuth } from '../../auth/useAuth'
 import { listaUsuarios, asignarRol } from '../../api/usuarios'
 import { listaFichas } from '../../api/fichas'
@@ -15,11 +16,12 @@ export function useUsuarios() {
   const [fichas, setFichas] = useState([])
   const [meta, setMeta] = useState({ current_page: 1, last_page: 1, total: 0 })
 
-  const [termino, setTermino] = useState('')
-  const [busqueda, setBusqueda] = useState('')
-  const [filtroFicha, setFiltroFicha] = useState('')
-  const [filtroRol, setFiltroRol] = useState('')
-  const [pagina, setPagina] = useState(1)
+  // Se recuerdan al editar un usuario y volver (ver useEstadoRecordado).
+  const [termino, setTermino] = useEstadoRecordado('usuarios:termino', '')
+  const [busqueda, setBusqueda] = useState(termino)
+  const [filtroFicha, setFiltroFicha] = useEstadoRecordado('usuarios:ficha', '')
+  const [filtroRol, setFiltroRol] = useEstadoRecordado('usuarios:rol', '')
+  const [pagina, setPagina] = useEstadoRecordado('usuarios:pagina', 1)
 
   const [cargando, setCargando] = useState(true)
   const [error, setError] = useState('')
@@ -52,12 +54,13 @@ export function useUsuarios() {
 
   // El texto se aplaza 300 ms para no martillar el backend letra a letra.
   useEffect(() => {
+    if (termino === busqueda) return undefined // sin cambio (también al montar con la búsqueda recordada): no se vuelve a la página 1
     const t = setTimeout(() => {
       setBusqueda(termino)
       setPagina(1)
     }, 300)
     return () => clearTimeout(t)
-  }, [termino])
+  }, [termino, busqueda, setPagina])
 
   useEffect(() => {
     // Si la consulta cambia antes de que llegue la respuesta (otro filtro, otra página), la respuesta vieja
@@ -76,6 +79,8 @@ export function useUsuarios() {
         if (!vigente) return
         setUsuarios(res.data)
         setMeta(res.meta)
+        // Una página recordada que ya no existe (hay menos resultados) vuelve a la última.
+        if ((res.meta?.last_page ?? 1) < pagina) setPagina(Math.max(res.meta.last_page, 1))
         setErrorLista('')
       })
       .catch((e) => {
@@ -88,7 +93,7 @@ export function useUsuarios() {
     return () => {
       vigente = false
     }
-  }, [pagina, busqueda, filtroFicha, filtroRol, intento])
+  }, [pagina, busqueda, filtroFicha, filtroRol, intento, setPagina])
 
   // El instructor no gestiona instructores ni super admins (matriz del backend).
   // Solo existe un super admin (la cuenta de SUPER_ADMIN_EMAIL): no se ofrece como rol al asignar.

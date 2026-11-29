@@ -1,3 +1,4 @@
+import { olvidarEstadosRecordados } from '../hooks/useEstadoRecordado'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import * as authApi from '../api/auth'
 
@@ -43,7 +44,10 @@ export function AuthProvider({ children }) {
   // Any 401 on any request means the session is gone. client.js raises the
   // event; here we just reflect it so the router sends the user to /login.
   useEffect(() => {
-    const cerrarSesion = () => setUser(null)
+    const cerrarSesion = () => {
+      olvidarEstadosRecordados()
+      setUser(null)
+    }
     window.addEventListener('auth:expirada', cerrarSesion)
     return () => window.removeEventListener('auth:expirada', cerrarSesion)
   }, [])
@@ -80,6 +84,7 @@ export function AuthProvider({ children }) {
     }
     cerrandoRef.current = false
     setCerrandoSesion(false)
+    olvidarEstadosRecordados() // los filtros y páginas recordadas son de esta cuenta
     setUser(null)
   }, [])
 

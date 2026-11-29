@@ -52,12 +52,11 @@ describe('fases de la postulación (pestañas)', () => {
     expect(screen.getByText('Primero tus datos personales')).toBeTruthy()
   })
 
-  it('con los datos guardados se abre Documentos y ofrece la flecha de regreso', () => {
-    const irA = montar({ postulacion: { id: 4, estado: { codigo: 'borrador' } }, datos_personales: { completo: true }, documentos: [] })
+  it('con los datos guardados se abre Documentos sin una segunda flecha de regreso (para eso está la pestaña)', () => {
+    montar({ postulacion: { id: 4, estado: { codigo: 'borrador' } }, datos_personales: { completo: true }, documentos: [] })
 
     expect(screen.getByText('lista de documentos')).toBeTruthy()
-    fireEvent.click(screen.getByRole('button', { name: /datos personales/i }))
-    expect(irA).toHaveBeenCalledWith('datos')
+    expect(screen.queryByRole('button', { name: /datos personales/i })).toBeNull()
   })
 
   it('con los datos guardados pero el formulario incompleto o con cambios sin guardar, Documentos sigue bloqueada', () => {

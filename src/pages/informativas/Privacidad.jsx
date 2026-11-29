@@ -24,7 +24,7 @@ export default function Privacidad() {
                 <li><strong>Acceso con Google</strong> (opcional): nombre, correo e identificador de tu cuenta de Google.</li>
                 <li><strong>Datos de cada postulación</strong>: nombres y apellidos, tipo y número de documento, fecha de nacimiento, sexo, teléfono, departamento y municipio, dirección (opcional) y nivel de formación.</li>
                 <li><strong>Si eres menor de edad</strong>: también el nombre, tipo y número de documento, teléfono, correo electrónico y parentesco de tu representante legal y, si quieres, su teléfono alterno y su residencia.</li>
-                <li><strong>Documentos</strong>: los PDF que cargas (identidad, hoja de vida, certificados y adicionales), con sus títulos y notas, y tus habilidades con sus certificados.</li>
+                <li><strong>Documentos</strong>: los PDF que cargas (identidad, hoja de vida y certificados) y tus habilidades con sus certificados.</li>
                 <li><strong>Evaluación y selección</strong>: resultados y observaciones, notas de entrevista y prueba técnica, citaciones y decisiones.</li>
                 <li><strong>Datos técnicos</strong>: dirección IP y navegador de tus sesiones, y tus notificaciones.</li>
               </Lista>

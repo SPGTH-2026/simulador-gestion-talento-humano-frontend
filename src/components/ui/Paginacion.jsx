@@ -1,6 +1,7 @@
+import { useId, useState } from 'react'
 import Icono from './Icono'
 import Boton from './Boton'
-import { CLASE_TEXTO_SUAVE } from '../../lib/estilos'
+import { CLASE_CAMPO, CLASE_TEXTO_SUAVE } from '../../lib/estilos'
 
 // Paginación del servidor para las listas de Selección.
 //  - Con una sola página no hay nada que paginar: solo se dice el total, en singular o plural
@@ -8,7 +9,40 @@ import { CLASE_TEXTO_SUAVE } from '../../lib/estilos'
 //  - Con varias, "Página x de y" y Anterior / Siguiente en una sola fila. Se usa aria-disabled y no
 //    'disabled': al llegar a un extremo (o mientras llega la otra página) el botón con el foco no debe
 //    perderlo. Los clics se ignoran mientras está inactivo, así no se piden páginas en ráfaga.
+//  - Con 3 o más páginas se puede escribir el número y saltar directo («Ir a la página»); un número fuera de rango se lleva al
+//    extremo más cercano.
 // El alto táctil es de 44 px y baja a 40 px donde hay puntero (lg), como en Convocatorias.
+function SaltoDePagina({ ultima, actual, inactivo, onPagina }) {
+  const [texto, setTexto] = useState('')
+  const id = useId()
+  const saltar = (e) => {
+    e.preventDefault()
+    const n = Number.parseInt(texto, 10)
+    if (inactivo || Number.isNaN(n)) return
+    setTexto('')
+    const destino = Math.min(Math.max(n, 1), ultima)
+    if (destino !== actual) onPagina(destino)
+  }
+  return (
+    <form onSubmit={saltar} noValidate className="flex items-center gap-2">
+      <label htmlFor={id} className={CLASE_TEXTO_SUAVE}>Ir a la página</label>
+      <input
+        id={id}
+        type="number"
+        inputMode="numeric"
+        min={1}
+        max={ultima}
+        value={texto}
+        onChange={(e) => setTexto(e.target.value)}
+        className={`${CLASE_CAMPO} w-20 tabular-nums`}
+      />
+      <Boton type="submit" variante="contorno" tamano="flexible" aria-disabled={inactivo || texto === ''} className="aria-disabled:opacity-50">
+        Ir
+      </Boton>
+    </form>
+  )
+}
+
 export default function Paginacion({ meta, singular, plural, etiqueta, ocupado = false, onPagina, className = '' }) {
   const total = meta.total ?? 0
   const ultima = Math.max(meta.last_page ?? 1, 1)
@@ -65,6 +99,7 @@ export default function Paginacion({ meta, singular, plural, etiqueta, ocupado =
             <Icono nombre="flechaDerecha" className="size-4" />
           </Boton>
         </div>
+        {ultima >= 3 && <SaltoDePagina ultima={ultima} actual={meta.current_page} inactivo={ocupado} onPagina={onPagina} />}
       </nav>
     </div>
   )
