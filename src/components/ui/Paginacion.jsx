@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
 import Icono from './Icono'
-import Boton from './Boton'
 import { CLASE_TEXTO_SUAVE } from '../../lib/estilos'
 
 // Paginación del servidor para las listas.
@@ -12,8 +11,14 @@ import { CLASE_TEXTO_SUAVE } from '../../lib/estilos'
 //    resumen arriba y la navegación debajo.
 //  - Se usa aria-disabled y no 'disabled' en Anterior y Siguiente: al llegar a un extremo (o mientras llega la otra página) el botón con
 //    el foco no debe perderlo. Los clics se ignoran mientras está inactivo, así no se piden páginas en ráfaga.
-// Alto táctil de 44 px, como el resto del sistema. Mide su propio ancho (no el de la pantalla) porque vive en columnas de anchos distintos.
+//  - Aspecto de enlaces de texto (como los números de Google): sin borde ni fondo; subrayado al pasar el puntero o al enfocar con teclado,
+//    y la actual en negrita con una raya verde debajo. Son botones (cambian el estado del listado, no navegan a otra URL).
+// Zona de pulsación de 44 px de alto, como el resto del sistema. Mide su propio ancho (no el de la pantalla) porque vive en columnas de anchos distintos.
 const ANCHO_ESTRECHO = 440
+const ENLACE =
+  'relative inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center gap-1 rounded-md px-2 text-sm font-medium text-sena-azul underline-offset-4 hover:underline focus-visible:underline focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-sena dark:text-sena-texto dark:focus-visible:outline-sena-acento aria-disabled:cursor-not-allowed aria-disabled:opacity-50 aria-disabled:no-underline'
+const ACTUAL =
+  'font-bold after:absolute after:inset-x-2 after:bottom-1.5 after:h-0.5 after:rounded-full after:bg-sena-oscuro dark:after:bg-sena-acento aria-[current=page]:cursor-default hover:no-underline'
 
 /** Páginas que se muestran: números y 'inicio'/'fin' donde van los puntos suspensivos. `max` es 7 (normal) o 5 (estrecho). */
 export function paginasVisibles(actual, ultima, max = 7) {
@@ -61,29 +66,27 @@ export default function Paginacion({ meta, singular, plural, etiqueta, ocupado =
     if (!inactivo) onPagina(n)
   }
   const textoBoton = estrecho ? 'sr-only' : ''
-  const BASE_NUMERO = 'min-w-11 px-2! tabular-nums aria-disabled:cursor-not-allowed'
 
   return (
     <div ref={ref} className={`@container ${className}`.trim()}>
-      <nav aria-label={etiqueta} className="flex flex-col gap-2 text-sm @min-[640px]:flex-row @min-[640px]:items-center @min-[640px]:justify-between">
+      <nav aria-label={etiqueta} className="flex flex-col gap-1 text-sm @min-[640px]:flex-row @min-[640px]:items-center @min-[640px]:justify-between">
         <p className={`${CLASE_TEXTO_SUAVE} [overflow-wrap:anywhere]`} aria-live="polite">
           Página <span className="tabular-nums">{actual}</span> de <span className="tabular-nums">{ultima}</span>
           {' · '}
           <span className="tabular-nums">{total}</span> {nombre}
         </p>
-        <ul className="flex flex-wrap items-center gap-1">
+        <ul className="flex flex-wrap items-center gap-x-0.5">
           <li>
-            <Boton
-              variante="contorno"
-              tamano="flexible"
-              className="aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
+            <button
+              type="button"
+              className={ENLACE}
               aria-label="Página anterior"
               aria-disabled={ocupado || enPrimera}
               onClick={ir(actual - 1, ocupado || enPrimera)}
             >
               <Icono nombre="flechaIzquierda" className="size-4" />
               <span className={textoBoton}>Anterior</span>
-            </Boton>
+            </button>
           </li>
           {paginasVisibles(actual, ultima, estrecho ? 5 : 7).map((p) =>
             typeof p === 'string' ? (
@@ -92,32 +95,30 @@ export default function Paginacion({ meta, singular, plural, etiqueta, ocupado =
               </li>
             ) : (
               <li key={p}>
-                <Boton
-                  variante={p === actual ? 'primario' : 'contorno'}
-                  tamano="flexible"
-                  className={BASE_NUMERO}
+                <button
+                  type="button"
+                  className={`${ENLACE} tabular-nums ${p === actual ? ACTUAL : ''}`}
                   aria-label={`Página ${p}`}
                   aria-current={p === actual ? 'page' : undefined}
                   aria-disabled={ocupado && p !== actual}
                   onClick={ir(p, ocupado || p === actual)}
                 >
                   {p}
-                </Boton>
+                </button>
               </li>
             ),
           )}
           <li>
-            <Boton
-              variante="contorno"
-              tamano="flexible"
-              className="aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
+            <button
+              type="button"
+              className={ENLACE}
               aria-label="Página siguiente"
               aria-disabled={ocupado || enUltima}
               onClick={ir(actual + 1, ocupado || enUltima)}
             >
               <span className={textoBoton}>Siguiente</span>
               <Icono nombre="flechaDerecha" className="size-4" />
-            </Boton>
+            </button>
           </li>
         </ul>
       </nav>
