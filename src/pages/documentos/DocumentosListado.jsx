@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useRef } from 'react'
 import { listaFichas } from '../../api/fichas'
 import { listaAspirantes } from '../../api/portafolios'
 import Mensaje from '../../components/ui/Mensaje'
@@ -8,6 +8,7 @@ import Campo from '../../components/ui/Campo'
 import Paginacion from '../../components/ui/Paginacion'
 import { EsqueletoTabla } from '../../components/ui/Esqueleto'
 import useDebounce from '../../lib/useDebounce'
+import useEstadoRecordado from '../../hooks/useEstadoRecordado'
 import CampoBusqueda from '../../components/ui/CampoBusqueda'
 import EstadoVacio from '../../components/ui/EstadoVacio'
 import { Link } from 'react-router-dom'
@@ -15,11 +16,14 @@ import { CLASE_CAMPO, CLASE_FILA, CLASE_TABLA, CLASE_TBODY, CLASE_TD, CLASE_TEXT
 
 export default function DocumentosListado() {
   const [fichas, setFichas] = useState([])
-  const [fichaId, setFichaId] = useState('')
-  const [busqueda, setBusqueda] = useState('')
+  // Ficha, búsqueda y página se recuerdan: «Volver al listado» desde un portafolio devuelve el listado como se dejó.
+  const [fichaId, setFichaId] = useEstadoRecordado('documentos:ficha', '')
+  const [busqueda, setBusqueda] = useEstadoRecordado('documentos:busqueda', '')
   // La búsqueda pide al servidor solo cuando el usuario deja de escribir (no en cada tecla).
   const busquedaDiferida = useDebounce(busqueda, 300)
-  const [, setPagina] = useState(1)
+  const [pagina, setPagina] = useEstadoRecordado('documentos:pagina', 1)
+  // La primera carga abre la página recordada; cualquier cambio de filtro del usuario vuelve a la 1.
+  const cargaInicial = useRef(true)
   const [aspirantes, setAspirantes] = useState([])
   const [meta, setMeta] = useState({})
   const [cargando, setCargando] = useState(true)
@@ -43,6 +47,8 @@ export default function DocumentosListado() {
       if (busquedaDiferida.trim()) params.search = busquedaDiferida.trim()
 
       const data = await listaAspirantes(params)
+      // Una página recordada que ya no existe (hay menos resultados) vuelve a la última.
+      if (page > 1 && page > (data.meta?.last_page ?? 1)) return cargarAspirantes(Math.max(data.meta?.last_page ?? 1, 1))
       setAspirantes(data.data)
       setMeta(data.meta)
       setPagina(data.meta?.current_page ?? 1)
@@ -60,7 +66,9 @@ export default function DocumentosListado() {
 
   // cargarAspirantes cambia exactamente cuando cambian la ficha o la búsqueda diferida.
   useEffect(() => {
-    cargarAspirantes(1)
+    cargarAspirantes(cargaInicial.current ? pagina : 1)
+    // La página recordada solo cuenta al abrir; después manda cambiarPagina. 'pagina' no debe volver a disparar la carga.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cargarAspirantes])
 
   const cambiarPagina = (nueva) => {
@@ -82,13 +90,17 @@ export default function DocumentosListado() {
           <CampoBusqueda
             placeholder="Escribe para buscar…"
             value={busqueda}
-            onChange={(e) => setBusqueda(e.target.value)}
+            onChange={(e) => {
+              cargaInicial.current = false
+              setBusqueda(e.target.value)
+            }}
           />
         </Campo>
         <Campo etiqueta="Ficha" className="sm:w-72 sm:shrink-0">
           <select
             value={fichaId}
             onChange={(e) => {
+              cargaInicial.current = false
               setFichaId(e.target.value)
               setPagina(1)
             }}

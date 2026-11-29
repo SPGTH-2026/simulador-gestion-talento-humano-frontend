@@ -123,13 +123,14 @@ export default function Portafolio({ userId }) {
       {postulacionSel && revision && (
         <Tarjeta as="section" className="mt-6 flex flex-col gap-5 p-4 sm:p-6">
           <header className="flex flex-col gap-1">
+            {/* Distinto de «Volver al listado» de arriba (que va a todos los portafolios): este solo cierra la revisión y deja a la vista las postulaciones de este aspirante. */}
             <Volver
               onClick={() => {
                 setPostulacionSel(null)
                 setRevision(null)
               }}
             >
-              Volver al listado de postulaciones
+              Cerrar la revisión
             </Volver>
             <h2
               ref={encabezadoRevision}

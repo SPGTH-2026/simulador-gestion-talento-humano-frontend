@@ -6,7 +6,7 @@ const FILAS = [
   ['Cookie de sesión', 'Cookie', 'Mantiene tu sesión iniciada. Es necesaria para entrar.', 'Necesaria'],
   ['XSRF-TOKEN', 'Cookie', 'Protege los formularios y las acciones contra peticiones falsas. Es necesaria.', 'Necesaria'],
   ['spgth-tema', 'Almacenamiento local', 'Recuerda si prefieres el modo claro o el oscuro.', 'Preferencia'],
-  ['Avance de verificación y último filtro de Selección', 'Almacenamiento de la pestaña', 'Recuerda el avance del código de verificación y el último filtro elegido mientras la pestaña está abierta.', 'Funcional'],
+  ['Avance de verificación, filtros y página de los listados', 'Almacenamiento de la pestaña', 'Recuerda el avance del código de verificación y la página, la búsqueda y los filtros de los listados (por ejemplo Selección, Evaluación, Usuarios y Documentos) mientras la pestaña está abierta, para que al volver de un detalle sigan como los dejaste. Los de los listados se borran al cerrar sesión.', 'Funcional'],
 ]
 
 export default function Cookies() {

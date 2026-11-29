@@ -87,7 +87,13 @@ export function PestanaDocumentos({ conAvisos = true }) {
     <div className="flex flex-col gap-4">
       {conAvisos && <AvisosPostulacion />}
 
-      {/* Sin flecha «Datos personales» aquí: la pestaña de arriba ya lleva ahí y junto a «Volver» de la página era un segundo regreso. */}
+      {irA && (
+        <Boton variante="fantasma" tamano="tactil" onClick={() => irA('datos')} className="-ml-4 self-start">
+          <Icono nombre="flechaIzquierda" className="size-4" />
+          Datos personales
+        </Boton>
+      )}
+
       {esRetirada && (
         <p className="rounded bg-sena-cielo/20 p-3 text-sm text-slate-700 dark:bg-sena-superficie-alta dark:text-sena-texto-suave">
           {editable
