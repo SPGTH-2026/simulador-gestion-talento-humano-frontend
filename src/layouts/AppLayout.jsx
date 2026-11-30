@@ -86,7 +86,7 @@ export default function AppLayout() {
         <main
           id="contenido"
           tabIndex={-1}
-          className="scroll-sena-contenido min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-5 focus:outline-none sm:px-6 lg:px-8 lg:py-7"
+          className="scroll-sena-contenido relative min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-5 focus:outline-none sm:px-6 lg:px-8 lg:py-7"
         >
           <div className="mx-auto w-full max-w-[1440px]">
             {/* El Suspense vive AQUÍ y no solo en el router: mientras llega el

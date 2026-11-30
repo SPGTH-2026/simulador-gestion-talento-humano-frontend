@@ -56,6 +56,13 @@ describe('AppLayout en móvil', () => {
     expect(document.getElementById('contenido').className).toContain('overflow-y-auto')
   })
 
+  it('el contenido es el bloque de referencia de lo oculto para lectores (sr-only): no amplía el área desplazable del marco', () => {
+    montar()
+    // Los textos sr-only son absolutos; sin un ancestro posicionado dentro del contenido, su posición contaba contra el marco
+    // (overflow-hidden) y lo dejaba desplazable: un enlace con #fragmento lo movía y quedaba una franja bajo el contenido.
+    expect(document.getElementById('contenido').className).toContain('relative')
+  })
+
   it('abrir el menú bloquea el resto y cerrarlo (botón, fondo o Escape) lo libera y devuelve el foco sin mover la página', async () => {
     montar()
     const abrir = screen.getByRole('button', { name: 'Abrir menú' })

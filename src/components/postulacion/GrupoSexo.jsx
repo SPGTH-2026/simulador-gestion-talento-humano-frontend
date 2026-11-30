@@ -1,5 +1,6 @@
 import { useId } from 'react'
 import { OPCIONES_SEXO } from '../../lib/datosPersonales'
+import MarcaObligatorio from '../ui/MarcaObligatorio'
 
 // Selector de sexo del formulario de datos personales. Es un campo de formulario (radios nativos), con la misma tarjeta
 // discreta de las opciones de Selección: borde y anillo verdes sobre fondo suave para la elegida.
@@ -9,7 +10,10 @@ export default function GrupoSexo({ valor, onCambio, deshabilitado, error }) {
 
   return (
     <fieldset aria-describedby={idAyuda} disabled={deshabilitado} className="min-w-0">
-      <legend className="text-sm font-medium text-sena-azul dark:text-sena-texto">Sexo *</legend>
+      <legend className="text-sm font-medium text-sena-azul dark:text-sena-texto">
+        Sexo
+        <MarcaObligatorio />
+      </legend>
       <p id={idAyuda} className="mt-0.5 text-sm text-slate-600 dark:text-sena-texto-suave">
         Se usa para saber si te corresponde presentar la libreta militar.
       </p>
