@@ -1,6 +1,33 @@
-// Banderas de los países del selector de teléfono, dibujadas como SVG propios. No se usan los emojis de bandera porque en Windows
-// (Chrome y Edge) no existen: se ven como dos letras («CO», «VE»). Son decorativas (aria-hidden): el país va escrito en el nombre del
-// selector y de cada opción. Formas simplificadas (sin escudos ni estrellas pequeñas), con los colores oficiales de cada país.
+import { useSyncExternalStore } from 'react'
+
+// Banderas del selector de teléfono. Son SVG y no emojis: en Windows (Chrome y Edge) los emojis de bandera se ven como dos letras.
+// Todos los países salen de `country-flag-icons`, que se carga UNA vez y en un archivo aparte (solo al mostrar la primera bandera).
+// Mientras llega, los 11 países principales usan los dibujos propios de abajo y el resto no muestra nada. Son decorativas
+// (aria-hidden): el país va escrito en el nombre del selector y de cada opción.
+let todas = null
+let promesa = null
+const oyentes = new Set()
+const cargar = () => {
+  promesa ??= import('country-flag-icons/string/3x2')
+    .then((m) => {
+      todas = { ...m }
+      oyentes.forEach((avisar) => avisar())
+    })
+    .catch(() => {})
+}
+const suscribir = (avisar) => {
+  oyentes.add(avisar)
+  cargar()
+  return () => oyentes.delete(avisar)
+}
+const instantanea = () => todas
+const urls = new Map()
+const urlDe = (iso) => {
+  if (!urls.has(iso)) urls.set(iso, `data:image/svg+xml,${encodeURIComponent(todas[iso])}`)
+  return urls.get(iso)
+}
+
+// Dibujos propios de respaldo (formas simplificadas, colores oficiales).
 const A = '#FCD116'
 const AZ = '#003893'
 const R = '#CE1126'
@@ -58,10 +85,13 @@ const BANDERAS = {
 }
 
 export default function BanderaPais({ iso, className = 'h-4 w-6' }) {
+  const completas = useSyncExternalStore(suscribir, instantanea)
+  const clase = `${className} shrink-0 rounded-[2px] ring-1 ring-black/20`
+  if (completas?.[iso]) return <img src={urlDe(iso)} alt="" aria-hidden="true" className={`${clase} object-cover`} />
   const dibujo = BANDERAS[iso]
   if (!dibujo) return null
   return (
-    <svg viewBox="0 0 36 24" aria-hidden="true" focusable="false" className={`${className} shrink-0 rounded-[2px] ring-1 ring-black/20`}>
+    <svg viewBox="0 0 36 24" aria-hidden="true" focusable="false" className={clase}>
       {dibujo()}
     </svg>
   )

@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../../auth/useAuth'
 import { rankingConvocatoria } from '../../api/seleccion'
-import Boton from '../ui/Boton'
 import { CLASE_CAJA_SUAVE, CLASE_TEXTO_FUERTE, CLASE_TEXTO_SUAVE } from '../../lib/estilos'
 import { rutaRanking } from '../../lib/pasosSeleccion'
 
@@ -30,18 +29,16 @@ export default function PasoSiguientePreseleccion({ convocatoriaId }) {
   const s = (n, uno, varios) => (n === 1 ? uno : varios)
 
   return (
-    <section aria-label="Siguiente paso" className={`${CLASE_CAJA_SUAVE} flex flex-col gap-2 p-4 @min-[640px]:flex-row @min-[640px]:items-center @min-[640px]:justify-between`}>
-      <div className="min-w-0">
-        <h3 className={`text-sm font-semibold ${CLASE_TEXTO_FUERTE}`}>{completa ? 'Preselección completa' : 'Siguiente paso: Ranking'}</h3>
-        <p className={`mt-0.5 text-sm ${CLASE_TEXTO_SUAVE}`}>
-          {completa
-            ? `${cifras.listos} ${s(cifras.listos, 'candidato está listo', 'candidatos están listos')}. Sigue en Ranking para elegir a los finalistas.`
-            : `${cifras.listos} ${s(cifras.listos, 'candidato está listo', 'candidatos están listos')} y ${cifras.faltan} ${s(cifras.faltan, 'todavía no lo está', 'todavía no lo están')}. Puedes avanzar a Ranking con los listos.`}
-        </p>
-      </div>
-      <Boton as={Link} to={rutaRanking(convocatoriaId)} variante={completa ? 'primario' : 'contorno'} tamano="tactil" className="shrink-0">
-        Ir a Ranking y finalistas
-      </Boton>
+    <section aria-label="Siguiente paso" className={`${CLASE_CAJA_SUAVE} flex flex-col gap-1 border-l-4 border-l-sena-cielo px-3 py-2.5 dark:border-l-sena-borde`}>
+      <h3 className={`text-sm font-semibold ${CLASE_TEXTO_FUERTE}`}>{completa ? 'Preselección completa' : 'Siguiente paso: Ranking'}</h3>
+      <p className={`text-sm ${CLASE_TEXTO_SUAVE}`}>
+        {completa
+          ? `${cifras.listos} ${s(cifras.listos, 'candidato está listo', 'candidatos están listos')}. Sigue en Ranking para elegir a los finalistas. `
+          : `${cifras.listos} ${s(cifras.listos, 'candidato está listo', 'candidatos están listos')} y ${cifras.faltan} ${s(cifras.faltan, 'todavía no lo está', 'todavía no lo están')}. Puedes avanzar a Ranking con los listos. `}
+        <Link to={rutaRanking(convocatoriaId)} className={`font-semibold underline underline-offset-2 ${CLASE_TEXTO_FUERTE}`}>
+          Ir a Ranking y finalistas
+        </Link>
+      </p>
     </section>
   )
 }

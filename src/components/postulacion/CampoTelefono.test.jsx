@@ -92,11 +92,11 @@ describe('CampoTelefono', () => {
     render(<Envoltura />)
     const boton = botonPais()
     expect(boton.textContent).toBe('+57')
-    expect(boton.querySelector('svg[aria-hidden="true"]')).not.toBeNull()
+    expect(boton.querySelector('[aria-hidden="true"]:is(svg, img)')).not.toBeNull()
     fireEvent.click(boton)
     const colombia = within(screen.getByRole('listbox')).getByText('Colombia').closest('li')
     expect(colombia.textContent).toContain('+57')
-    expect(colombia.querySelector('svg')).not.toBeNull()
+    expect(colombia.querySelector('svg, img')).not.toBeNull()
     // Un país sin bandera dibujada no rompe la lista: conserva el nombre y el prefijo.
     fireEvent.change(screen.getByLabelText('Buscar país'), { target: { value: 'angola' } })
     expect(within(screen.getByRole('listbox')).getByText('Angola').closest('li').textContent).toContain('+244')
