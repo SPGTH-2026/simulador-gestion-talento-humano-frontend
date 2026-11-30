@@ -8,6 +8,7 @@ import Icono from '../ui/Icono'
 import { MensajeAviso, MensajeError, MensajeExito } from '../ui/Mensaje'
 import Paginacion from '../ui/Paginacion'
 import DialogoDecision from './DialogoDecision'
+import PublicacionResultados from './PublicacionResultados'
 import DetalleDecision from './DetalleDecision'
 import { Metrica, ResumenSeleccion } from './ResumenSeleccion'
 import { CLASE_TARJETA_PLANA, CLASE_TBODY, CLASE_TEXTO_FUERTE, CLASE_TEXTO_PARTIDO, CLASE_TEXTO_SUAVE, CLASE_THEAD } from '../../lib/estilos'
@@ -33,7 +34,7 @@ export default function PanelDecisiones({ convocatoriaId, enProceso, puedeDecidi
   const ctx = usePanelDecisiones({ convocatoriaId, enProceso, puedeDecidir })
   // Mientras carga, falla o no está abierto, el hook devuelve la propia pantalla (un elemento de React) y no el contexto.
   if (ctx === null || isValidElement(ctx)) return ctx
-  const { accionesDe, alConflicto, alGuardar, cambiarPagina, cargando, cupos, error, fase, filaDecidiendo, filaDetalle, filas, guardada, lista, meta, pausaGuardada, reintentar, setDecidiendo, setDetalle, setGuardada, sinFilas, vigenteEnProceso } = ctx
+  const { accionesDe, alConflicto, alGuardar, cambiarPagina, cargando, cupos, error, fase, filaDecidiendo, filaDetalle, filas, guardada, lista, meta, pausaGuardada, recargar, reintentar, setDecidiendo, setDetalle, setGuardada, sinFilas, vigenteEnProceso } = ctx
   return (
     <div className="@container flex flex-col gap-4" aria-busy={cargando}>
       {fase === 'error' && (
@@ -51,6 +52,10 @@ export default function PanelDecisiones({ convocatoriaId, enProceso, puedeDecidi
         <Metrica titulo="Cupos disponibles">{cupos.cupos_disponibles}</Metrica>
         <Metrica titulo="Pendientes de decisión">{meta.pendientes}</Metrica>
       </ResumenSeleccion>
+
+      {lista != null && (
+        <PublicacionResultados convocatoriaId={convocatoriaId} publicadosEn={meta.resultados_publicados_en} puedeDecidir={puedeDecidir} onPublicada={recargar} />
+      )}
 
       {/* Confirmación breve: se retira sola a los pocos segundos (se detiene mientras se lee). La lista, los cupos y la fila
           ya muestran el resultado, así que nada se pierde al desaparecer. */}

@@ -188,3 +188,15 @@ export const compararCandidatos = (convocatoriaId, postulaciones) =>
   client
     .get(`/seleccion/convocatorias/${convocatoriaId}/comparacion`, { params: { postulaciones } })
     .then((res) => res.data)
+
+// Publicación explícita de resultados (seleccion:decidir y alcance por ficha; 404 fuera de él).
+// GET .../resultados -> { data: { estado_convocatoria, ya_publicada, publicada_en, publicada_por, puede_publicar,
+//   resumen: { participantes, seleccionados, finalistas_no_seleccionados, no_finalistas, cupos }, limitaciones: [texto],
+//   bloqueos: [{ codigo, mensaje, cantidad, afectados: [{ id, nombre }] }] } }  (no cambia nada)
+// POST .../resultados/publicar -> 201 { data: { ya_publicada: false, publicados } } | 200 si ya estaba publicada (sin avisos
+//   nuevos) | 409 { codigo: 'publicacion_bloqueada', bloqueos } sin guardar nada.
+export const resumenPublicacion = (convocatoriaId) =>
+  client.get(`/seleccion/convocatorias/${convocatoriaId}/resultados`).then((res) => res.data.data)
+
+export const publicarResultados = (convocatoriaId) =>
+  client.post(`/seleccion/convocatorias/${convocatoriaId}/resultados/publicar`).then((res) => res.data.data)

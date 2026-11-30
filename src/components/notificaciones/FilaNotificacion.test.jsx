@@ -47,3 +47,19 @@ describe('aviso de corrección enviada', () => {
     expect(screen.getByRole('link', { name: /Revisar corrección/ }).getAttribute('href')).toBe('/evaluacion/evaluar/504')
   })
 })
+
+describe('aviso de resultado de selección', () => {
+  it('ofrece «Ver resultado» y el enlace lleva al bloque de la propia postulación', () => {
+    render(
+      <MemoryRouter>
+        <FilaNotificacion
+          item={{ ...item('2026-11-29T19:35:00+00:00'), tipo: 'resultado_seleccion', titulo: 'Resultado de selección publicado', url: '/postulaciones/477/documentos#resultado-seleccion' }}
+          onLeer={() => {}}
+          onOcultar={() => {}}
+          onRestaurar={() => {}}
+        />
+      </MemoryRouter>,
+    )
+    expect(screen.getByRole('link', { name: /Ver resultado/ }).getAttribute('href')).toBe('/postulaciones/477/documentos#resultado-seleccion')
+  })
+})

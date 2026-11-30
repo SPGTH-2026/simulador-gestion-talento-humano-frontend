@@ -1,3 +1,4 @@
+import ResultadoEnLista from './ResultadoEnLista'
 import { Link } from 'react-router-dom'
 import EtiquetaPostulacion from '../../components/convocatorias/EtiquetaPostulacion'
 import Boton from '../../components/ui/Boton'
@@ -84,6 +85,7 @@ export function BloqueEstadoPostulacion({ postulacion, alinear = 'centro' }) {
           Retirada el {formatearFechaHora(postulacion.fecha_retiro)}
         </span>
       )}
+      <ResultadoEnLista postulacion={postulacion} alinear={alinear} />
     </div>
   )
 }

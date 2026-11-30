@@ -45,3 +45,9 @@ export const descartarPostulacion = (id) => client.post(`/postulaciones/${id}/de
 //   - 404 si es ajena/inexistente.
 export const enviarPostulacion = (id) =>
   client.post(`/postulaciones/${id}/enviar`).then((res) => res.data.data)
+
+// GET /api/postulaciones/{id}/resultado-seleccion -> { data: { aplica, publicado, resultado?, publicado_at? } }
+// Solo de una postulación PROPIA (404 si es ajena). Sin publicar no trae ninguna decisión interna: 'aplica' dice si la
+// postulación participa (postulada y no descartada) para mostrar «pendiente de publicación».
+export const resultadoSeleccion = (postulacionId) =>
+  client.get(`/postulaciones/${postulacionId}/resultado-seleccion`).then((res) => res.data.data)

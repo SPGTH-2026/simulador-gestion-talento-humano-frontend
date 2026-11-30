@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import EtiquetaPostulacion from '../../components/convocatorias/EtiquetaPostulacion'
+import BloqueResultadoSeleccion from '../../components/postulacion/BloqueResultadoSeleccion'
 import PanelDocumentosPostulacion from '../../components/postulacion/PanelDocumentosPostulacion'
 import Boton from '../../components/ui/Boton'
 import Icono from '../../components/ui/Icono'
@@ -64,6 +65,8 @@ function Contenido({ postulacionId, modoCorreccion }) {
           {estado ? estado.convocatoria?.nombre : 'Cargando…'}
         </p>
       </div>
+
+      {!modoCorreccion && <BloqueResultadoSeleccion postulacionId={postulacionId} />}
 
       <PanelDocumentosPostulacion
         postulacionId={postulacionId}
