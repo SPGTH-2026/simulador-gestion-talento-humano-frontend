@@ -60,6 +60,24 @@ describe('Publicar resultados', () => {
     expect(screen.getAllByRole('button', { name: 'Publicar resultados' }).at(-1).disabled).toBe(true)
   })
 
+  it('la evaluación documental pendiente se explica por motivo, con qué hacer', async () => {
+    api.resumenPublicacion.mockResolvedValue(
+      resumen({
+        puede_publicar: false,
+        bloqueos: [{
+          codigo: 'evaluacion_pendiente',
+          mensaje: 'Hay participantes con la evaluación documental pendiente o por revisar.',
+          cantidad: 2,
+          afectados: [{ id: 1, nombre: 'Ana Ruiz', motivo: 'habilitacion_pendiente' }, { id: 2, nombre: 'Luis Gil', motivo: 'referencia_requerida' }],
+        }],
+      }),
+    )
+    abrir()
+    expect(await screen.findByText(/Evaluación sin finalizar/)).toBeTruthy()
+    expect(screen.getByText(/Referencia documental sin designar/)).toBeTruthy()
+    expect(screen.getByText('El evaluador debe finalizar la evaluación documental.')).toBeTruthy()
+  })
+
   it('ya publicados: dice cuándo y no ofrece volver a publicar', () => {
     render(<PublicacionResultados convocatoriaId={7} puedeDecidir publicadosEn="2026-11-29T20:35:00+00:00" onPublicada={() => {}} />)
     expect(screen.getByText(/Publicados el/)).toBeTruthy()

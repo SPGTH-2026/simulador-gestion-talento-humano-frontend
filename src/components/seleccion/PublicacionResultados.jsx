@@ -35,7 +35,7 @@ export default function PublicacionResultados({ convocatoriaId, publicadosEn, pu
           onCerrar={() => setAbierto(false)}
           onPublicada={(res) => {
             setAbierto(false)
-            setHecho(res.ya_publicada ? 'Los resultados ya estaban publicados.' : `Resultados publicados: ${res.publicados} aspirantes avisados.`)
+            setHecho(res.ya_publicada ? 'Los resultados ya estaban publicados.' : `Resultados publicados: ${res.publicados} ${res.publicados === 1 ? 'aspirante avisado' : 'aspirantes avisados'}.`)
             onPublicada()
           }}
         />

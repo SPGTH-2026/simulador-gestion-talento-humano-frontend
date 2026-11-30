@@ -5,6 +5,7 @@ import Boton from '../ui/Boton'
 import Dialogo from '../ui/Dialogo'
 import { MensajeAviso, MensajeError } from '../ui/Mensaje'
 import Rueda from '../ui/Rueda'
+import { agruparMotivos } from '../../lib/motivosEvaluacionPendiente'
 import { CLASE_CAJA_SUAVE, CLASE_TEXTO_FUERTE, CLASE_TEXTO_PARTIDO, CLASE_TEXTO_SUAVE } from '../../lib/estilos'
 
 const Fila = ({ titulo, valor, nota }) => (
@@ -107,7 +108,19 @@ export default function DialogoPublicarResultados({ convocatoriaId, onPublicada,
                   {datos.bloqueos.map((b) => (
                     <li key={b.codigo} className={CLASE_TEXTO_FUERTE}>
                       <span className="font-semibold">{b.mensaje}</span>
-                      {b.cantidad > 0 && (
+                      {b.codigo === 'evaluacion_pendiente' && b.afectados.some((a) => a.motivo) && (
+                        <ul className="mt-1 flex flex-col gap-1.5">
+                          {agruparMotivos(b.afectados).map((g) => (
+                            <li key={g.clave} className={`${CLASE_TEXTO_PARTIDO} ${CLASE_TEXTO_SUAVE}`}>
+                              <span className={`font-medium ${CLASE_TEXTO_FUERTE}`}>{g.titulo ?? 'Sin más detalle'}: </span>
+                              {g.nombres.join(', ')}
+                              {g.accion && <span className="block">{g.accion}</span>}
+                            </li>
+                          ))}
+                          {b.cantidad > b.afectados.length && <li className={CLASE_TEXTO_SUAVE}>y {b.cantidad - b.afectados.length} más</li>}
+                        </ul>
+                      )}
+                      {b.cantidad > 0 && !(b.codigo === 'evaluacion_pendiente' && b.afectados.some((a) => a.motivo)) && (
                         <span className={`mt-1 block ${CLASE_TEXTO_PARTIDO} ${CLASE_TEXTO_SUAVE}`}>
                           {b.afectados.map((a) => a.nombre ?? `Postulación ${a.id}`).join(', ')}
                           {b.cantidad > b.afectados.length && ` y ${b.cantidad - b.afectados.length} más`}
