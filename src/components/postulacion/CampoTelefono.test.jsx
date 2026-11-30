@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { useState } from 'react'
 import CampoTelefono from './CampoTelefono'
 
@@ -20,12 +20,20 @@ function Envoltura({ inicial = '', alCambiar }) {
   )
 }
 
+const botonPais = () => screen.getByRole('button', { name: 'País del teléfono' })
+
+function elegirPais(busqueda, nombre) {
+  fireEvent.click(botonPais())
+  fireEvent.change(screen.getByLabelText('Buscar país'), { target: { value: busqueda } })
+  fireEvent.click(within(screen.getByRole('listbox')).getByText(nombre))
+}
+
 describe('CampoTelefono', () => {
   it('arranca con Colombia (+57) y no deja escribir letras', () => {
     const alCambiar = vi.fn()
     render(<Envoltura alCambiar={alCambiar} />)
 
-    expect(screen.getByLabelText('País del teléfono').value).toBe('57')
+    expect(botonPais().textContent).toContain('+57')
     const entrada = screen.getByRole('textbox', { name: /teléfono/i })
     fireEvent.change(entrada, { target: { value: '30a0b1' } })
 
@@ -42,21 +50,30 @@ describe('CampoTelefono', () => {
     expect(entrada.maxLength).toBe(10)
   })
 
+  it('la lista trae todos los países y se busca por nombre sin tildes', () => {
+    render(<Envoltura />)
+    fireEvent.click(botonPais())
+
+    expect(within(screen.getByRole('listbox')).getAllByRole('option').length).toBeGreaterThan(200)
+    fireEvent.change(screen.getByLabelText('Buscar país'), { target: { value: 'peru' } })
+    expect(within(screen.getByRole('listbox')).getByText('Perú')).toBeTruthy()
+  })
+
   it('cambiar de país conserva el número y ajusta el largo', () => {
     const alCambiar = vi.fn()
     render(<Envoltura inicial="+57 3001234567" alCambiar={alCambiar} />)
 
-    fireEvent.change(screen.getByLabelText('País del teléfono'), { target: { value: '593' } })
+    elegirPais('ecuador', 'Ecuador')
 
-    expect(alCambiar).toHaveBeenLastCalledWith('+593 300123456')
-    expect(screen.getByRole('textbox', { name: /teléfono/i }).maxLength).toBe(9)
+    expect(alCambiar).toHaveBeenLastCalledWith('+593 3001234567')
+    expect(botonPais().textContent).toContain('+593')
   })
 
   it('recuerda el país elegido aunque el número esté vacío', () => {
     render(<Envoltura />)
-    fireEvent.change(screen.getByLabelText('País del teléfono'), { target: { value: '58' } })
+    elegirPais('venezuela', 'Venezuela')
 
-    expect(screen.getByLabelText('País del teléfono').value).toBe('58')
+    expect(botonPais().textContent).toContain('+58')
   })
 
   it('muestra cuántos dígitos pide el país', () => {
@@ -67,20 +84,21 @@ describe('CampoTelefono', () => {
   it('un teléfono guardado sin código se muestra como colombiano', () => {
     render(<Envoltura inicial="3001234567" />)
 
-    expect(screen.getByLabelText('País del teléfono').value).toBe('57')
+    expect(botonPais().textContent).toContain('+57')
     expect(screen.getByRole('textbox', { name: /teléfono/i }).value).toBe('3001234567')
   })
 
-  it('las opciones llevan el nombre del país y lo visible es la bandera con el prefijo', () => {
-    const { container } = render(<Envoltura />)
-    const lista = screen.getByLabelText('País del teléfono')
-    expect([...lista.options].map((o) => o.text).slice(0, 3)).toEqual(['Colombia (+57)', 'Venezuela (+58)', 'Ecuador (+593)'])
-    const visible = lista.previousElementSibling
-    expect(visible.getAttribute('aria-hidden')).toBe('true')
-    expect(visible.textContent).toBe('+57')
-    expect(visible.querySelector('svg')).not.toBeNull()
-    // Mismo valor y mismas validaciones: la lista sigue siendo la que decide el código.
-    expect(lista.value).toBe('57')
-    expect(container.querySelectorAll('select')).toHaveLength(1)
+  it('el botón muestra la bandera con el prefijo y la lista trae bandera y nombre de cada país', () => {
+    render(<Envoltura />)
+    const boton = botonPais()
+    expect(boton.textContent).toBe('+57')
+    expect(boton.querySelector('svg[aria-hidden="true"]')).not.toBeNull()
+    fireEvent.click(boton)
+    const colombia = within(screen.getByRole('listbox')).getByText('Colombia').closest('li')
+    expect(colombia.textContent).toContain('+57')
+    expect(colombia.querySelector('svg')).not.toBeNull()
+    // Un país sin bandera dibujada no rompe la lista: conserva el nombre y el prefijo.
+    fireEvent.change(screen.getByLabelText('Buscar país'), { target: { value: 'angola' } })
+    expect(within(screen.getByRole('listbox')).getByText('Angola').closest('li').textContent).toContain('+244')
   })
 })

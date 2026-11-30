@@ -1,25 +1,42 @@
+import metadata from 'libphonenumber-js/min/metadata'
+
 // Entradas de los datos personales: cada campo deja escribir solo lo que le corresponde y tiene un largo máximo. El servidor repite
 // las mismas reglas (DatosPersonalesRequest): aquí solo se evita que la persona escriba algo que luego rechazaría.
 
-// Países para el código del teléfono. `digitos` = [mínimo, máximo] del número SIN el código. Colombia lleva exactamente 10.
-export const PAISES_TELEFONO = [
-  { codigo: '57', iso: 'CO', nombre: 'Colombia', digitos: [10, 10] },
-  { codigo: '58', iso: 'VE', nombre: 'Venezuela', digitos: [10, 10] },
-  { codigo: '593', iso: 'EC', nombre: 'Ecuador', digitos: [9, 9] },
-  { codigo: '51', iso: 'PE', nombre: 'Perú', digitos: [9, 9] },
-  { codigo: '507', iso: 'PA', nombre: 'Panamá', digitos: [7, 8] },
-  { codigo: '52', iso: 'MX', nombre: 'México', digitos: [10, 10] },
-  { codigo: '56', iso: 'CL', nombre: 'Chile', digitos: [9, 9] },
-  { codigo: '54', iso: 'AR', nombre: 'Argentina', digitos: [10, 10] },
-  { codigo: '55', iso: 'BR', nombre: 'Brasil', digitos: [10, 11] },
-  { codigo: '1', iso: 'US', nombre: 'EE. UU. / Canadá', digitos: [10, 10] },
-  { codigo: '34', iso: 'ES', nombre: 'España', digitos: [9, 9] },
-]
+// Países para el código del teléfono, tomados de libphonenumber-js (códigos y largos oficiales de cada país). `digitos` =
+// [mínimo, máximo] del número SIN el código; el servidor acepta de 6 a 12 y Colombia lleva exactamente 10.
+const MINIMO_SERVIDOR = 6
+const MAXIMO_SERVIDOR = 12
+
+let nombresDePais
+try {
+  nombresDePais = new Intl.DisplayNames(['es'], { type: 'region' })
+} catch {
+  nombresDePais = null
+}
+
+function digitosDePais(iso, largos) {
+  if (iso === 'CO') return [10, 10]
+  const maximo = Math.min(Math.max(...largos), MAXIMO_SERVIDOR)
+  return [Math.min(Math.max(Math.min(...largos), MINIMO_SERVIDOR), maximo), maximo]
+}
+
+// Colombia primero y luego todos los demás por nombre. Un código (p. ej. +1) lo comparten varios países: el principal es el
+// primero que declara la librería.
+export const PAISES_TELEFONO = Object.entries(metadata.countries)
+  .map(([iso, [codigo, , , largos]]) => ({
+    iso,
+    codigo,
+    nombre: nombresDePais?.of(iso) ?? iso,
+    digitos: digitosDePais(iso, largos ?? [MAXIMO_SERVIDOR]),
+    principal: metadata.country_calling_codes[codigo]?.[0] === iso,
+  }))
+  .sort((a, b) => (a.iso === 'CO' ? -1 : b.iso === 'CO' ? 1 : a.nombre.localeCompare(b.nombre, 'es')))
 
 export const PAIS_POR_DEFECTO = '57'
-const DIGITOS_OTRO_PAIS = [6, 12]
+const DIGITOS_OTRO_PAIS = [MINIMO_SERVIDOR, MAXIMO_SERVIDOR]
 
-export const paisDe = (codigo) => PAISES_TELEFONO.find((p) => p.codigo === codigo)
+export const paisDe = (codigo) => PAISES_TELEFONO.find((p) => p.codigo === codigo && p.principal)
 export const digitosDe = (codigo) => paisDe(codigo)?.digitos ?? DIGITOS_OTRO_PAIS
 
 // «+57 3001234567» → { codigo: '57', numero: '3001234567' }. Un teléfono guardado antes de existir el código (solo dígitos) se

@@ -1,10 +1,8 @@
 import { useState } from 'react'
-import BanderaPais from '../ui/BanderaPais'
 import Campo from '../ui/Campo'
-import Icono from '../ui/Icono'
 import { CLASE_CAMPO } from '../../lib/estilos'
+import SelectorPais from './SelectorPais'
 import {
-  PAISES_TELEFONO,
   PAIS_POR_DEFECTO,
   armarTelefono,
   ayudaTelefono,
@@ -32,31 +30,14 @@ export default function CampoTelefono({ etiqueta, requerido = false, valor, onCa
     <Campo etiqueta={etiqueta} requerido={requerido} error={error} ayuda={`${paisDe(codigo)?.nombre ?? 'Otro país'} (+${codigo}): ${ayudaTelefono(codigo)}, solo números.`}>
       {({ id, describedby, invalid }) => (
         <div className="flex flex-wrap gap-2">
-          {/* Lista nativa (teclado, lectores y móvil funcionan sin código propio) y, encima, lo que se VE: bandera y prefijo. Las opciones
-              llevan el nombre del país. Ancho de 88 px (antes 96) con la altura táctil de 44 px del campo. */}
-          <div className="group relative w-22 shrink-0">
-            <div
-              aria-hidden="true"
-              className={`${CLASE_CAMPO} pointer-events-none flex items-center justify-center gap-1.5 px-1.5 group-has-focus-visible:ring-2 group-has-focus-visible:ring-sena/60 ${deshabilitado ? 'opacity-60' : ''}`}
-            >
-              <BanderaPais iso={paisDe(codigo)?.iso} />
-              <span className="tabular-nums">+{codigo}</span>
-              <Icono nombre="chevron" className="size-3 shrink-0 opacity-70" />
-            </div>
-            <select
-              aria-label={`País del ${etiqueta.toLowerCase().replace(' (opcional)', '')}`}
-              value={codigo}
-              disabled={deshabilitado}
-              onChange={(e) => cambiarPais(e.target.value)}
-              className="absolute inset-0 size-full cursor-pointer opacity-0 disabled:cursor-not-allowed"
-            >
-              {PAISES_TELEFONO.map((pais) => (
-                <option key={pais.codigo} value={pais.codigo}>
-                  {pais.nombre} (+{pais.codigo})
-                </option>
-              ))}
-              {!paisDe(codigo) && <option value={codigo}>Otro país (+{codigo})</option>}
-            </select>
+          {/* El ancho va en el contenedor (88 px, antes 96): el campo base ya es w-full y anularía un ancho puesto en el propio botón. */}
+          <div className="w-22 shrink-0">
+            <SelectorPais
+              etiqueta={`País del ${etiqueta.toLowerCase().replace(' (opcional)', '')}`}
+              codigo={codigo}
+              deshabilitado={deshabilitado}
+              onElegir={cambiarPais}
+            />
           </div>
           <div className="min-w-32 flex-1">
             <input

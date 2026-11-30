@@ -6,14 +6,16 @@ import { PAISES_TELEFONO } from '../../lib/camposPersonales'
 afterEach(cleanup)
 
 describe('banderas del selector de teléfono', () => {
-  it('cada país del selector tiene su bandera, decorativa y sin emojis', () => {
-    PAISES_TELEFONO.forEach((pais) => {
+  it('los países principales tienen su bandera, decorativa y sin emojis', () => {
+    const principales = ['CO', 'VE', 'EC', 'PE', 'PA', 'MX', 'CL', 'AR', 'BR', 'US', 'ES']
+    PAISES_TELEFONO.filter((p) => principales.includes(p.iso)).forEach((pais) => {
       const { container, unmount } = render(<BanderaPais iso={pais.iso} />)
       const svg = container.querySelector('svg')
       expect(svg, pais.nombre).not.toBeNull()
       expect(svg.getAttribute('aria-hidden')).toBe('true')
       unmount()
     })
+    expect(PAISES_TELEFONO.filter((p) => principales.includes(p.iso))).toHaveLength(principales.length)
   })
 
   it('un país sin bandera no dibuja nada', () => {
