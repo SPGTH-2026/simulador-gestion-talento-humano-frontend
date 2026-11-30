@@ -16,8 +16,6 @@ import useVisorDocumento from '../../hooks/useVisorDocumento'
 export default function VistaConsultaPostulacion({ postulacionId, onEstadoChange }) {
   const [estado, setEstado] = useState({ fase: 'cargando', datos: null, error: '' })
   const [intento, setIntento] = useState(0)
-  const { abrir, visor } = useVisorDocumento()
-
   useEffect(() => {
     let vigente = true
     estadoDocumentos(postulacionId)
@@ -49,7 +47,14 @@ export default function VistaConsultaPostulacion({ postulacionId, onEstadoChange
     )
   }
 
-  const { datos_personales: personales, documentos } = estado.datos
+  return <ContenidoConsulta postulacionId={postulacionId} datos={estado.datos} />
+}
+
+// Solo la presentación: la usan la consulta con resultado publicado y el panel cuando la postulación ya no se puede editar
+// (enviada, o con la convocatoria sin publicar o cerrada). Recibe el estado ya leído, no vuelve a pedirlo.
+export function ContenidoConsulta({ postulacionId, datos }) {
+  const { abrir, visor } = useVisorDocumento()
+  const { datos_personales: personales, documentos } = datos
   return (
     <div className="flex flex-col gap-4">
       {visor}

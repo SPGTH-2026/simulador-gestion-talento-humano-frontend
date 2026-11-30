@@ -1,6 +1,8 @@
 import ProveedorPostulacion from './ProveedorPostulacion'
 import { AvisosPostulacion, PestanaDatosPersonales, PestanaDocumentos } from './SeccionesPostulacion'
 import { usePostulacion } from './contextoPostulacion'
+import { ContenidoConsulta } from './VistaConsultaPostulacion'
+import { postulacionSoloLectura } from './postulacionSoloLectura'
 
 // Panel de la postulación con TODAS las secciones apiladas en una sola pantalla (Datos personales, con su autorización,
 // y Documentos). Lo usa el paso /postulaciones/:id/documentos y la pantalla de corrección. El detalle de la convocatoria
@@ -26,9 +28,14 @@ export default function PanelDocumentosPostulacion(props) {
 }
 
 function Apiladas({ modoCorreccion = false }) {
-  const { pantalla } = usePostulacion()
+  const { pantalla, panel } = usePostulacion()
   // Mientras llega el estado (o si falla el acceso) se muestra una sola vez, no una por sección.
   if (pantalla) return pantalla
+
+  // Enviada, o con la convocatoria sin publicar o cerrada: no hay nada que llenar. Se consulta, no se muestra un formulario bloqueado.
+  if (!modoCorreccion && postulacionSoloLectura(panel)) {
+    return <ContenidoConsulta postulacionId={panel.vista.postulacion.id} datos={panel.vista} />
+  }
 
   return (
     <div className="flex flex-col gap-4">

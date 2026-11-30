@@ -34,6 +34,8 @@ function Contenido({ postulacionId, modoCorreccion }) {
   // se sabe, una sola espera: así no aparece el formulario un instante y luego cambia.
   const consulta = resultado.publicado
   const esperando = !modoCorreccion && resultado.fase === 'cargando'
+  // Sin nada que editar (enviada, o convocatoria sin publicar o cerrada) la pantalla es de consulta, igual que con resultado publicado.
+  const soloLectura = !modoCorreccion && Boolean(estado?.postulacion?.id) && estado.editable === false
 
   const alEnviar = () =>
     navigate('/mis-postulaciones', {
@@ -68,7 +70,7 @@ function Contenido({ postulacionId, modoCorreccion }) {
 
       <div>
         <h1 className={CLASE_TITULO_PAGINA}>
-          {modoCorreccion ? 'Corregir documentos' : consulta ? 'Tu postulación' : 'Documentos de la postulación'}
+          {modoCorreccion ? 'Corregir documentos' : consulta || soloLectura ? 'Tu postulación' : 'Documentos de la postulación'}
         </h1>
         <p className="text-xs text-slate-500 dark:text-sena-texto-suave">
           {estado ? estado.convocatoria?.nombre : 'Cargando…'}

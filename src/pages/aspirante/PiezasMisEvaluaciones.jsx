@@ -93,6 +93,9 @@ export function DecisionDocumento({ decision, reemplazado }) {
 // (vigente, respondida, vencida o sin plazo registrado): el botón solo existe cuando de verdad se puede responder, también
 // con la convocatoria cerrada, y en los demás casos se explica el motivo con fecha y hora exactas (hora de Colombia).
 export function EstadoCorreccion({ evaluacion, onCerrar }) {
+  // Una evaluación finalizada ya es el resultado: no se ofrece corregir (la ronda es de la postulación y puede seguir abierta si la
+  // evaluación se finalizó antes de que el servidor lo impidiera). Se explica en el aviso de la propia evaluación, no con este botón.
+  if (evaluacion.estado === 'finalizada') return null
   const resumen = evaluacion.correccion
   const ronda = resumen?.ronda_actual
   if (!ronda) return null
@@ -223,7 +226,7 @@ export function DetalleEvaluacion({ evaluacion, documentos, estadoDocumentos, on
               return (
                 <li key={d.id ?? d.nombre} className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1 text-sm">
                   <span className={`min-w-0 ${CLASE_TEXTO_PARTIDO} ${CLASE_TEXTO_FUERTE}`}>{d.nombre}</span>
-                  <span className="flex min-w-0 flex-wrap items-center justify-end gap-x-2 gap-y-1">
+                  <span className="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-x-2 gap-y-1">
                     {d.ponderacion != null && (
                       <span className={`text-xs ${CLASE_TEXTO_SUAVE}`}>Peso {formatearPeso(d.ponderacion)}</span>
                     )}

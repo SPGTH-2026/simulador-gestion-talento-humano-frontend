@@ -123,13 +123,16 @@ export default function SeccionEnviarPostulacion({ estado, datosPendientes = fal
               ? 'La información cambió y todavía falta esto. Revisa el resumen y vuelve a intentarlo:'
               : 'Antes de enviar, completa:'}
           </p>
+          {/* Nombre a la izquierda (puede partirse) y «Ir al documento» SIEMPRE a la derecha, en la misma fila: antes, con nombres largos
+              el enlace saltaba debajo y las filas quedaban distintas entre sí. */}
           <ul className="mt-2 flex flex-col gap-1">
             {pendientes.map((documento) => (
-              <li key={documento.parametro.id} className="flex flex-wrap items-center justify-between gap-x-3">
-                <span>{documento.parametro.nombre}</span>
+              <li key={documento.parametro.id} className="flex items-center justify-between gap-3">
+                <span className="min-w-0">{documento.parametro.nombre}</span>
                 <Boton
                   variante="enlace"
                   tamano="tactil"
+                  className="shrink-0"
                   onClick={() => irA(idFilaDocumento(documento.parametro.id))}
                   aria-label={`Ir al documento ${documento.parametro.nombre}`}
                 >
@@ -144,8 +147,8 @@ export default function SeccionEnviarPostulacion({ estado, datosPendientes = fal
               </li>
             ))}
             {avisoDatos && (
-              <li className="flex flex-wrap items-center justify-between gap-x-3">
-                <span>Completa tus datos personales (y los de tu representante legal si eres menor), autoriza su tratamiento y espera a que se guarden para poder enviar la postulación.</span>
+              <li className="flex flex-col items-end">
+                <span className="self-stretch">Completa tus datos personales (y los de tu representante legal si eres menor), autoriza su tratamiento y espera a que se guarden para poder enviar la postulación.</span>
                 <Boton variante="enlace" tamano="tactil" onClick={() => irAPestanaDatos()}>
                   Ir a Datos personales
                 </Boton>
