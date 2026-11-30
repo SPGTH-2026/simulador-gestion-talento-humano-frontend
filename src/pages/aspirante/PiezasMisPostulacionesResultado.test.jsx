@@ -11,12 +11,12 @@ const postulacion = (extra = {}) => ({
   convocatoria: { id: 1, nombre: 'Analista', cargo: 'Cargo', area: 'Área', estado: { codigo: 'en_proceso' } },
   ...extra,
 })
-const acciones = (p) => {
+const acciones = (p, publicada = true) => {
   const irAResultado = vi.fn()
   const irADocumentos = vi.fn()
   render(
     <MemoryRouter>
-      <BloqueAcciones postulacion={p} publicada ventanaAbierta={false} enVuelo={false} irADocumentos={irADocumentos} irAResultado={irAResultado} cambiarEstado={() => {}} reabrir={() => {}} descartar={() => {}} />
+      <BloqueAcciones postulacion={p} publicada={publicada} ventanaAbierta={false} enVuelo={false} irADocumentos={irADocumentos} irAResultado={irAResultado} cambiarEstado={() => {}} reabrir={() => {}} descartar={() => {}} />
     </MemoryRouter>,
   )
   return { irAResultado, irADocumentos }
@@ -49,5 +49,15 @@ describe('Mis postulaciones con resultado publicado', () => {
     expect(screen.queryByRole('button', { name: 'Ver resultado' })).toBeNull()
     expect(screen.getByRole('button', { name: 'Ver documentos' })).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Retirarse' })).toBeTruthy()
+  })
+
+  it('con la convocatoria no publicada no se ofrece «Retirarse» ni «Descartar» (solo el aviso)', () => {
+    acciones(postulacion(), false)
+    expect(screen.queryByRole('button', { name: 'Retirarse' })).toBeNull()
+    expect(screen.getByText(/ya no está publicada/)).toBeTruthy()
+    cleanup()
+    acciones(postulacion({ estado: { codigo: 'borrador', nombre: 'Borrador' } }), false)
+    expect(screen.queryByRole('button', { name: 'Descartar' })).toBeNull()
+    expect(screen.getByRole('button', { name: 'Continuar postulación' })).toBeTruthy()
   })
 })

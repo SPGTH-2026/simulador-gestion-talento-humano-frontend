@@ -119,15 +119,18 @@ export function BloqueAcciones({
             >
               Continuar postulación
             </Boton>
-            <Boton
-              variante="peligroSuave"
-              tamano="tactil"
-              className={CLASE_ACCION}
-              disabled={!publicada || enVuelo}
-              onClick={() => cambiarEstado(postulacion, 'retirada', 'descartar')}
-            >
-              {enVuelo ? 'Descartando...' : 'Descartar'}
-            </Boton>
+            {/* Sin la convocatoria publicada no se puede descartar: la acción no se ofrece (el aviso de abajo dice por qué). */}
+            {publicada && (
+              <Boton
+                variante="peligroSuave"
+                tamano="tactil"
+                className={CLASE_ACCION}
+                disabled={enVuelo}
+                onClick={() => cambiarEstado(postulacion, 'retirada', 'descartar')}
+              >
+                {enVuelo ? 'Descartando...' : 'Descartar'}
+              </Boton>
+            )}
           </>
         )}
 
@@ -150,15 +153,18 @@ export function BloqueAcciones({
             >
               Ver documentos
             </Boton>
-            <Boton
-              variante="peligroSuave"
-              tamano="tactil"
-              className={CLASE_ACCION}
-              disabled={!publicada || enVuelo}
-              onClick={() => cambiarEstado(postulacion, 'retirada', 'retirar')}
-            >
-              {enVuelo ? 'Retirando...' : 'Retirarse'}
-            </Boton>
+            {/* Sin la convocatoria publicada no se puede retirar: la acción no se ofrece (el aviso de abajo dice por qué). */}
+            {publicada && (
+              <Boton
+                variante="peligroSuave"
+                tamano="tactil"
+                className={CLASE_ACCION}
+                disabled={enVuelo}
+                onClick={() => cambiarEstado(postulacion, 'retirada', 'retirar')}
+              >
+                {enVuelo ? 'Retirando...' : 'Retirarse'}
+              </Boton>
+            )}
           </>
         )}
 
