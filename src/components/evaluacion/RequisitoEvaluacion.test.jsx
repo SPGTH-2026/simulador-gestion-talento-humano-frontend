@@ -41,4 +41,22 @@ describe('fila de requisito del evaluador', () => {
     montar({ actualizado: true })
     expect(screen.getByRole('button', { name: /Calificar documento/ })).toBeTruthy()
   })
+
+  it('con el documento abierto dice «Documento abierto» y al cerrarse recupera «Calificar»', () => {
+    montar({ activo: true })
+    const boton = screen.getByRole('button', { name: 'Documento abierto: Documento de identidad' })
+    expect(boton.textContent).toBe('Documento abierto')
+    expect(boton.getAttribute('aria-current')).toBe('true')
+    cleanup()
+    montar({ activo: false })
+    expect(screen.getByRole('button', { name: /Calificar documento/ }).textContent).toBe('Calificar')
+  })
+
+  it('en solo lectura sigue diciendo «Ver documento» y, abierto, «Documento abierto»', () => {
+    montar({ soloLectura: true })
+    expect(screen.getByRole('button', { name: /Calificar documento/ }).textContent).toBe('Ver documento')
+    cleanup()
+    montar({ soloLectura: true, activo: true })
+    expect(screen.getByRole('button').textContent).toBe('Documento abierto')
+  })
 })

@@ -10,7 +10,8 @@ import RespuestaSiNo from './RespuestaSiNo'
 // puntos vale y cuántos aporta) y los controles del evaluador. Lo que el aspirante cargó y lo que el evaluador decide son cosas
 // distintas: la etiqueta describe lo primero, Cumple / No cumple lo segundo.
 //
-// «Calificar» abre el documento con su checklist al lado (PanelCalificarDocumento). Con checklist no hay botones: la fila muestra
+// «Calificar» abre el documento con su checklist al lado (PanelCalificarDocumento); mientras está abierto el botón dice «Documento
+// abierto» (no «Calificar»: en verde parecía una calificación aprobada) y vuelve a su texto al abrir otro. Con checklist no hay botones: la fila muestra
 // un indicador de solo lectura («Cumple · 4 de 6») según la mayoría de los ítems. Sin checklist, «Cumple» / «No cumple».
 //
 // Un obligatorio aplicable SIN archivo no se puede marcar «Cumple» (el servidor lo rechaza): la etiqueta dice «Falta cargar el
@@ -76,11 +77,11 @@ export default function RequisitoEvaluacion({
           variante={activo ? 'primario' : 'contorno'}
           tamano="tactil"
           onClick={onCalificar}
-          aria-label={`${faltante ? 'Revisar' : 'Calificar'} documento: ${documento.nombre}`}
-          aria-pressed={activo}
+          aria-label={activo ? `Documento abierto: ${documento.nombre}` : `${faltante ? 'Revisar' : 'Calificar'} documento: ${documento.nombre}`}
+          aria-current={activo ? 'true' : undefined}
           className="col-span-2 @min-[36rem]:col-auto"
         >
-          {soloLectura ? 'Ver documento' : 'Calificar'}
+          {activo ? 'Documento abierto' : soloLectura ? 'Ver documento' : 'Calificar'}
         </Boton>
         {atajo.visible && (
           <RespuestaSiNo
