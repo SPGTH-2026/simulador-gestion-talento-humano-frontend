@@ -36,16 +36,12 @@ describe('Mis postulaciones con resultado publicado', () => {
     expect(screen.queryByText('Ver resultado')).toBeNull()
   })
 
-  it('«Ver resultado» es la acción principal y «Ver documentos» queda como secundaria', () => {
-    const { irAResultado, irADocumentos } = acciones(postulacion({ resultado_seleccion: { resultado: 'seleccionado', publicado_at: '2026-11-29T20:00:00+00:00' } }))
-    const botones = screen.getAllByRole('button').map((b) => b.textContent)
-    expect(botones.slice(0, 2)).toEqual(['Ver resultado', 'Ver documentos'])
-    expect(screen.getByRole('button', { name: 'Ver resultado' }).className).toContain('bg-sena')
-    expect(screen.getByRole('button', { name: 'Ver documentos' }).className).not.toContain('bg-sena-oscuro')
+  it('con resultado publicado queda una sola acción, «Ver resultado», sin «Ver documentos» ni «Retirarse»', () => {
+    const { irAResultado } = acciones(postulacion({ resultado_seleccion: { resultado: 'no_seleccionado', publicado_at: '2026-11-29T20:00:00+00:00' } }))
+    expect(screen.getAllByRole('button').map((b) => b.textContent)).toEqual(['Ver resultado'])
+    expect(screen.queryByText(/ya no está publicada/)).toBeNull()
     fireEvent.click(screen.getByRole('button', { name: 'Ver resultado' }))
-    fireEvent.click(screen.getByRole('button', { name: 'Ver documentos' }))
     expect(irAResultado).toHaveBeenCalledTimes(1)
-    expect(irADocumentos).toHaveBeenCalledTimes(1)
   })
 
   it('sin resultado publicado conserva sus acciones de siempre', () => {

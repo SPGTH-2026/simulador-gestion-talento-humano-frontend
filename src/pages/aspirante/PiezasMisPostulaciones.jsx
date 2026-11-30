@@ -107,7 +107,7 @@ export function BloqueAcciones({
 
   return (
     <div className="flex flex-col items-end gap-1">
-      <div className={`flex items-center justify-end gap-2 ${postulacion.resultado_seleccion ? 'flex-wrap' : 'flex-nowrap'}`}>
+      <div className="flex flex-nowrap items-center justify-end gap-2">
         {codigo === 'borrador' && (
           <>
             <Boton
@@ -131,16 +131,18 @@ export function BloqueAcciones({
           </>
         )}
 
-        {codigo === 'postulada' && (
+        {codigo === 'postulada' && postulacion.resultado_seleccion && (
+          // Con resultado publicado el proceso terminó: una sola acción. «Ver resultado» abre la postulación en consulta (resultado, datos
+          // y documentos, todo en la misma pantalla), así que «Ver documentos» sería lo mismo; y ya no tiene sentido retirarse.
+          <Boton variante="primario" tamano="tactil" className={CLASE_ACCION} disabled={enVuelo} onClick={() => irAResultado(postulacion)}>
+            Ver resultado
+          </Boton>
+        )}
+
+        {codigo === 'postulada' && !postulacion.resultado_seleccion && (
           <>
-            {/* Con resultado publicado, «Ver resultado» es la acción principal y los documentos pasan a secundaria. */}
-            {postulacion.resultado_seleccion && (
-              <Boton variante="primario" tamano="tactil" className={CLASE_ACCION} disabled={enVuelo} onClick={() => irAResultado(postulacion)}>
-                Ver resultado
-              </Boton>
-            )}
             <Boton
-              variante={postulacion.resultado_seleccion ? 'contorno' : 'primario'}
+              variante="primario"
               tamano="tactil"
               className={CLASE_ACCION}
               disabled={enVuelo}
@@ -198,7 +200,7 @@ export function BloqueAcciones({
       </div>
 
       {/* Los avisos NO son botones: van debajo de la fila de acciones. */}
-      {(codigo === 'borrador' || codigo === 'postulada') && !publicada && (
+      {(codigo === 'borrador' || (codigo === 'postulada' && !postulacion.resultado_seleccion)) && !publicada && (
         <span className="text-xs text-slate-500 dark:text-sena-texto-suave">
           La convocatoria ya no está publicada
         </span>
