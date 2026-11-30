@@ -60,10 +60,17 @@ export function useNotificaciones() {
   const cambiarFiltro = (nuevo) => {
     if (nuevo === filtro) return
     setError('')
+    acciones.limpiarError()
     setParams({ filtro: nuevo })
   }
 
   const acciones = useAccionesAviso({ alCambiarVisibilidad: recargar })
+  const { limpiarError } = acciones
+  // «Reintentar» borra también el error de la última acción (leer, ocultar…): sin eso el aviso quedaba aunque la lista ya hubiera cargado.
+  const reintentar = () => {
+    limpiarError()
+    recargar()
+  }
 
   // Lo hecho desde el panel (o aquí) se refleja sin volver a pedir la lista. Ocultar y restaurar son inmediatos: la fila sale de la vista que
   // ya no le corresponde (Ocultas o las demás) y luego se vuelve a pedir la página real (cambia el conjunto y la paginación).
@@ -102,7 +109,7 @@ export function useNotificaciones() {
     ocultas: compartido.ocultas,
     ocupado,
     pagina,
-    recargar,
+    recargar: reintentar,
     setPagina,
   }
 }

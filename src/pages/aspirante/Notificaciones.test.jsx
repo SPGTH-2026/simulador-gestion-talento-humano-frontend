@@ -115,6 +115,22 @@ describe('Página de notificaciones', () => {
     await waitFor(() => expect(api.marcarNotificacionLeida).toHaveBeenCalledWith(7))
   })
 
+  it('si falla marcar como leída se recupera el aviso y «Reintentar» borra el error aunque la lista cargue bien', async () => {
+    api.listaNotificaciones.mockResolvedValue(respuesta([aviso({ id: 9, titulo: 'Corrección pedida' })]))
+    api.marcarNotificacionLeida.mockRejectedValueOnce(new Error('sin red'))
+
+    montar()
+    fireEvent.click(await screen.findByRole('button', { name: /marcar como leída/i }))
+
+    const alerta = await screen.findByRole('alert')
+    expect(alerta).toBeTruthy()
+    // El aviso vuelve a quedar sin leer (se deshizo lo optimista).
+    expect(screen.getByRole('button', { name: /marcar como leída/i })).toBeTruthy()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Reintentar' }))
+    await waitFor(() => expect(screen.queryByRole('alert')).toBeNull())
+  })
+
   it('si un aviso no tiene destino, solo se marca como leído', async () => {
     api.listaNotificaciones.mockResolvedValue(respuesta([aviso({ id: 3, titulo: 'Aviso sin destino' })]))
     api.marcarNotificacionLeida.mockResolvedValue(aviso({ id: 3, titulo: 'Aviso sin destino', leida: true }))
