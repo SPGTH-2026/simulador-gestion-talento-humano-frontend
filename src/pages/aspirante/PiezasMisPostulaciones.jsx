@@ -9,7 +9,9 @@ import { estadoVentana, formatearFechaHora, textoVentana } from '../../lib/venta
 // destructivo, de contorno rojo.
 
 // Piezas de la lista de postulaciones: bloques de convocatoria, estado y acciones.
-export const CLASE_ACCION = 'min-h-10'
+// En la tabla (desde md) las acciones ocupan dos huecos de ancho fijo: la principal siempre en el primero y «Retirarse»/«Descartar» en el
+// segundo, así los botones quedan alineados entre filas aunque unas tengan una acción y otras dos. En tarjetas siguen en una fila.
+export const CLASE_ACCION = 'min-h-10 md:w-full'
 
 export const CLASE_ENLACE_TITULO =
   'font-semibold text-sena-azul underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sena/40 dark:text-sena-texto'
@@ -107,7 +109,7 @@ export function BloqueAcciones({
 
   return (
     <div className="flex flex-col items-end gap-1">
-      <div className="flex flex-nowrap items-center justify-end gap-2">
+      <div className="flex flex-nowrap items-center justify-end gap-2 md:grid md:grid-cols-[12rem_6.5rem]">
         {codigo === 'borrador' && (
           <>
             <Boton
