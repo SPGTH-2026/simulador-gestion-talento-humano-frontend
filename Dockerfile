@@ -24,7 +24,7 @@ COPY . .
 #
 # Los valores por defecto son rutas relativas porque nginx hace de proxy
 # inverso: el navegador llama a /api en el mismo origen que la página, y así
-# no hay CORS ni problemas de SameSite con la cookie de sesión. Ver DOCKER.md.
+# no hay CORS ni problemas de SameSite con la cookie de sesión.
 ARG VITE_API_URL=/api
 ARG VITE_CSRF_URL=/sanctum/csrf-cookie
 ARG VITE_GOOGLE_URL=/api/auth/google/redirect

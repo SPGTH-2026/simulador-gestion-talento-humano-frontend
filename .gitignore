@@ -40,3 +40,11 @@ dist-ssr
 /.claude
 /.codex
 /.cursor
+
+# Documentación y material de trabajo local: no va al repositorio
+/docs/
+.impeccable/
+*.docx
+*.xlsx
+*.pptx
+*.zip

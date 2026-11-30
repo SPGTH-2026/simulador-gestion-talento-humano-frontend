@@ -18,7 +18,6 @@ docs/
 documentos/
 *.docx
 *.md
-DOCKER.md
 auditar.py
 verificar_docx.ps1
 
