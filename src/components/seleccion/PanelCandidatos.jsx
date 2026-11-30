@@ -1,3 +1,4 @@
+import PasoSiguientePreseleccion from './PasoSiguientePreseleccion'
 import { useEffect, useState } from 'react'
 import { candidatosConvocatoria } from '../../api/seleccion'
 import { mensajeError } from '../../api/mensajeError'
@@ -159,6 +160,8 @@ export default function PanelCandidatos({ convocatoriaId, activo = true }) {
           </p>
         </div>
       )}
+
+      {hayFilas && <PasoSiguientePreseleccion convocatoriaId={convocatoriaId} />}
 
       {hayFilas && (
         <div className={`${CLASE_TARJETA_PLANA} overflow-hidden ${cargando ? 'opacity-60' : ''}`}>
