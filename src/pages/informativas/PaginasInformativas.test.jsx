@@ -109,7 +109,9 @@ describe('páginas informativas: activadas para revisión', () => {
     for (const enlace of within(indice).getAllByRole('link')) {
       expect(document.getElementById(enlace.getAttribute('href').slice(1))).not.toBeNull()
     }
-    expect(document.body.textContent).not.toMatch(/días hábiles|garantizamos|100 ?% seguro|totalmente seguro/i)
+    expect(document.body.textContent).not.toMatch(/garantizamos|100 ?% seguro|totalmente seguro/i)
+    // Los únicos plazos son los de la ley, y solo en Privacidad, con sus fuentes oficiales enlazadas.
+    if (ruta !== '/privacidad') expect(document.body.textContent).not.toMatch(/días hábiles/i)
   })
 })
 
@@ -122,8 +124,9 @@ describe('páginas informativas: contenido confirmado', () => {
     expect(texto).toMatch(/decisión de selección/)
     expect(texto).toMatch(/documentos reales y ficticios/)
     expect(texto).toMatch(/menores de edad/)
-    expect(texto).toMatch(/Edna Margarita Correa y Jarvison Aguilar Uribe recibirán el sistema y las cuentas/)
-    expect(texto).toMatch(/Algunos procesos se conservarán para consulta/)
+    expect(texto).toMatch(/Edna Margarita Correa y Jarvison Aguilar Uribe lo usarán y administrarán el correo de contacto/)
+    expect(texto).toMatch(/entrega del sistema está prevista para el 6 de diciembre de 2026/)
+    expect(texto).toMatch(/Los datos se conservan para las finalidades académicas y de consulta del proceso/)
     expect(screen.getAllByRole('link', { name: 'spgth2026@gmail.com' })[0].getAttribute('href')).toBe('mailto:spgth2026@gmail.com')
     // La declaración del proyecto y el contacto están también en el pie común, junto a la marca.
     expect(screen.getByRole('contentinfo').textContent).toMatch(/proyecto académico de simulación/)
@@ -141,11 +144,13 @@ describe('páginas informativas: contenido confirmado', () => {
     const texto = document.body.textContent
     expect(texto).toMatch(/documentos reales y ficticios/)
     expect(texto).toMatch(/Si eres menor de edad/)
-    expect(texto).not.toMatch(/1[67] años|desde los 16/)
+    expect(texto).toMatch(/edad mínima para postularse hoy es de 16 años/)
+    expect(texto).toMatch(/no equivale a una autorización comprobada del representante legal/)
     expect(texto).toMatch(/aprendices autorizados \(subrol general o evaluador\)/)
     expect(texto).toMatch(/Superintendencia de Industria y Comercio/)
     expect(texto).toMatch(/no elimina cuentas ni documentos de forma automática/)
-    expect(texto).not.toMatch(/responsable del tratamiento|responsabilidad jurídica|Edna|Jarvison/i)
+    expect(texto).not.toMatch(/responsable del tratamiento|responsabilidad jurídica/i)
+    expect(texto).toMatch(/Edna Margarita Correa y Jarvison Aguilar Uribe administrarán ese correo y atenderán las solicitudes/)
     expect(screen.getAllByRole('link', { name: 'spgth2026@gmail.com' }).length).toBeGreaterThan(0)
   })
 })

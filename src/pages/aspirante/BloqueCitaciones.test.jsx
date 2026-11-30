@@ -30,6 +30,29 @@ describe('Tus citaciones (aspirante)', () => {
     expect(within(bloque).queryByRole('button')).toBeNull()
   })
 
+  it('una cita programada cuya fecha ya pasó va a Anteriores como «Fecha pasada», no a Próximas', async () => {
+    misCitaciones.mockResolvedValue({
+      data: [
+        cita({ id: 1, fecha: '2020-05-04', hora: '09:00', fecha_hora: '2020-05-04T14:00:00+00:00', actividad_etiqueta: 'Prueba técnica' }),
+        cita({ id: 2, fecha: '2030-01-15', hora: '14:30', fecha_hora: '2030-01-15T19:30:00+00:00' }),
+      ],
+    })
+    render(<BloqueCitaciones />)
+    const bloque = await screen.findByRole('region', { name: 'Tus citaciones' })
+    const anteriores = within(bloque).getByRole('region', { name: 'Anteriores' })
+    expect(within(anteriores).getByText('Fecha pasada')).toBeTruthy()
+    expect(within(anteriores).getByText('Prueba técnica')).toBeTruthy()
+    expect(within(bloque).queryByText('No tienes citaciones próximas.')).toBeNull()
+    expect(within(bloque).getAllByText('Programada')).toHaveLength(1)
+  })
+
+  it('si la única programada ya pasó, dice que no hay citaciones próximas', async () => {
+    misCitaciones.mockResolvedValue({ data: [cita({ fecha: '2020-05-04', hora: '09:00', fecha_hora: '2020-05-04T14:00:00+00:00' })] })
+    render(<BloqueCitaciones />)
+    expect(await screen.findByText('No tienes citaciones próximas.')).toBeTruthy()
+    expect(screen.getByText('Fecha pasada')).toBeTruthy()
+  })
+
   it('sin citas no muestra nada', async () => {
     misCitaciones.mockResolvedValue({ data: [] })
     const { container } = render(<BloqueCitaciones />)

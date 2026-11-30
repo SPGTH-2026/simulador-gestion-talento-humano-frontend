@@ -26,6 +26,8 @@ export default function BloqueCitaciones() {
     refCita.current.focus({ preventScroll: true })
   }, [existe, citaPedida])
   const [verTodas, setVerTodas] = useState(false)
+  // El instante se fija al montar (no en cada render): evita resultados inestables y basta, la pantalla se vuelve a abrir con frecuencia.
+  const [ahora] = useState(() => Date.now())
   if (error) {
     return (
       <div className="flex flex-col items-start gap-2">
@@ -48,8 +50,11 @@ export default function BloqueCitaciones() {
     return citaPedida != null ? <MensajeAviso>No encontramos esa citación entre las tuyas.</MensajeAviso> : null
   }
 
-  const proximas = citas.filter((c) => c.estado === 'programada')
-  const anteriores = citas.filter((c) => c.estado !== 'programada')
+  // Una cita «programada» cuya fecha ya pasó no es próxima: va a Anteriores con la etiqueta «Fecha pasada» (en el sistema sigue programada hasta que
+  // se registre su nota o se cancele, y si el personal la reprograma vuelve a Próximas).
+  const pasada = (c) => c.estado === 'programada' && c.fecha_hora && new Date(c.fecha_hora).getTime() < ahora
+  const proximas = citas.filter((c) => c.estado === 'programada' && !pasada(c))
+  const anteriores = [...citas.filter(pasada).sort((a, b) => new Date(b.fecha_hora) - new Date(a.fecha_hora)), ...citas.filter((c) => c.estado !== 'programada')]
   // Las anteriores se acumulan con el tiempo: se ven las 2 más recientes y el resto se despliega (siempre, si el aviso abierto es una de ellas).
   const pedidaOculta = anteriores.findIndex((c) => c.id === citaPedida) >= LIMITE_ANTERIORES
   const sinRecortar = verTodas || pedidaOculta
@@ -64,7 +69,7 @@ export default function BloqueCitaciones() {
       {anteriores.length > 0 && (
         <section aria-labelledby="titulo-citaciones-anteriores" className="flex flex-col gap-2">
           <h3 id="titulo-citaciones-anteriores" className={`text-sm font-semibold ${CLASE_TEXTO_SUAVE}`}>Anteriores</h3>
-          <ListaCitas citas={visibles} citaPedida={citaPedida} refCita={refCita} />
+          <ListaCitas citas={visibles} citaPedida={citaPedida} refCita={refCita} marcarPasadas={pasada} />
           {anteriores.length > LIMITE_ANTERIORES && !pedidaOculta && (
             <Boton variante="enlace" className="self-start" aria-expanded={verTodas} onClick={() => setVerTodas((v) => !v)}>
               {verTodas ? 'Ver menos' : `Ver todas (${anteriores.length})`}
@@ -76,7 +81,7 @@ export default function BloqueCitaciones() {
   )
 }
 
-function ListaCitas({ citas, citaPedida, refCita }) {
+function ListaCitas({ citas, citaPedida, refCita, marcarPasadas = () => false }) {
   return (
     <ul className="grid gap-3 @min-[40rem]:grid-cols-2">
       {citas.map((cita) => (
@@ -88,7 +93,7 @@ function ListaCitas({ citas, citaPedida, refCita }) {
           aria-label={cita.id === citaPedida ? 'Cita de tu aviso' : undefined}
           className={`min-w-0 rounded-xl ${cita.id === citaPedida ? 'ring-2 ring-sena focus-visible:outline-none' : ''}`.trim()}
         >
-          <TarjetaCita cita={cita} titulo={cita.convocatoria} zona={false} />
+          <TarjetaCita cita={cita} titulo={cita.convocatoria} zona={false} vencida={marcarPasadas(cita)} />
         </li>
       ))}
     </ul>

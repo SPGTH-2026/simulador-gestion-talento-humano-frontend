@@ -12,9 +12,10 @@ const ESTADOS = {
   cancelada: { tono: 'neutral', texto: 'Cancelada' },
 }
 
-export default function TarjetaCita({ cita, titulo, acciones, historial = false, zona = true }) {
+// 'vencida': sigue «programada» en el sistema pero su fecha ya pasó (nadie ha registrado la nota ni la canceló): se rotula «Fecha pasada».
+export default function TarjetaCita({ cita, titulo, acciones, historial = false, zona = true, vencida = false }) {
   const cancelada = cita.estado === 'cancelada'
-  const estado = ESTADOS[cita.estado] ?? ESTADOS.programada
+  const estado = vencida ? { tono: 'neutral', texto: 'Fecha pasada' } : (ESTADOS[cita.estado] ?? ESTADOS.programada)
   return (
     <article className={`${CLASE_CAJA_SUAVE} flex min-w-0 flex-col gap-2 p-3`} aria-label={`${cita.actividad_etiqueta}, ${estado.texto.toLowerCase()}`}>
       <header className="flex flex-wrap items-center justify-between gap-2">

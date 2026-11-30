@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import DocumentoLegal from '../../components/informativo/DocumentoLegal'
 import { EnlaceContacto } from './contactoProyecto'
+import { INSTRUCTORES } from './instructores'
 
 const Lista = ({ children }) => <ul className="list-disc space-y-1 pl-5">{children}</ul>
 
@@ -24,11 +25,12 @@ export default function AcercaDe() {
           titulo: 'Qué simula',
           children: (
             <>
-              <p>El recorrido llega hasta la decisión de selección:</p>
+              <p>El recorrido llega hasta la decisión de selección y la publicación de su resultado:</p>
               <Lista>
                 <li><strong>Convocatoria</strong>: se publica, las personas se postulan y adjuntan los documentos que se piden.</li>
                 <li><strong>Evaluación</strong>: se revisan los documentos de cada postulación y se pueden pedir correcciones.</li>
-                <li><strong>Selección</strong>: preselección, ranking, citaciones y decisión.</li>
+                <li><strong>Selección</strong>: preselección, ranking de finalistas, citaciones, notas y decisión.</li>
+                <li><strong>Resultados</strong>: las decisiones son internas hasta que se publican; entonces cada aspirante consulta su resultado en su postulación y recibe un aviso, y si el resultado se rectifica mientras la convocatoria sigue en proceso, se le avisa del cambio.</li>
               </Lista>
             </>
           ),
@@ -39,7 +41,7 @@ export default function AcercaDe() {
           children: (
             <>
               <p>Cada persona ve solo lo que le corresponde según el rol y los permisos de su cuenta: quienes se postulan, quienes evalúan y seleccionan, los instructores y la administración. También participan aprendices autorizados para revisar documentos.</p>
-              <p>En el simulador se usan documentos reales y ficticios, y pueden participar personas menores de edad. Cómo se cuidan esos datos se explica en <Link className="font-semibold text-sena-oscuro underline underline-offset-4 dark:text-sena-acento" to="/privacidad">Privacidad</Link>.</p>
+              <p>En el simulador se usan documentos reales y ficticios, y pueden participar personas menores de edad, desde los 16 años. Cómo se cuidan esos datos se explica en <Link className="font-semibold text-sena-oscuro underline underline-offset-4 dark:text-sena-acento" to="/privacidad">Privacidad</Link>.</p>
             </>
           ),
         },
@@ -48,8 +50,8 @@ export default function AcercaDe() {
           titulo: 'Entrega del sistema',
           children: (
             <>
-              <p>Los instructores Edna Margarita Correa y Jarvison Aguilar Uribe recibirán el sistema y las cuentas.</p>
-              <p>Algunos procesos se conservarán para consulta.</p>
+              <p>La entrega del sistema está prevista para el 6 de diciembre de 2026. Desde entonces, los instructores {INSTRUCTORES} lo usarán y administrarán el correo de contacto, y la continuidad y las mejoras se coordinarán con quienes lo reciban.</p>
+              <p>Los datos se conservan para las finalidades académicas y de consulta del proceso; cómo se tratan está en <Link className="font-semibold text-sena-oscuro underline underline-offset-4 dark:text-sena-acento" to="/privacidad">Privacidad</Link>.</p>
             </>
           ),
         },
