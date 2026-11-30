@@ -1,5 +1,7 @@
 import { useState } from 'react'
+import BanderaPais from '../ui/BanderaPais'
 import Campo from '../ui/Campo'
+import Icono from '../ui/Icono'
 import { CLASE_CAMPO } from '../../lib/estilos'
 import {
   PAISES_TELEFONO,
@@ -30,21 +32,30 @@ export default function CampoTelefono({ etiqueta, requerido = false, valor, onCa
     <Campo etiqueta={etiqueta} requerido={requerido} error={error} ayuda={`${paisDe(codigo)?.nombre ?? 'Otro país'} (+${codigo}): ${ayudaTelefono(codigo)}, solo números.`}>
       {({ id, describedby, invalid }) => (
         <div className="flex flex-wrap gap-2">
-          {/* El ancho va en el contenedor: el campo base ya es w-full y anularía un ancho puesto en la propia lista. */}
-          <div className="w-24 shrink-0">
+          {/* Lista nativa (teclado, lectores y móvil funcionan sin código propio) y, encima, lo que se VE: bandera y prefijo. Las opciones
+              llevan el nombre del país. Ancho de 88 px (antes 96) con la altura táctil de 44 px del campo. */}
+          <div className="group relative w-22 shrink-0">
+            <div
+              aria-hidden="true"
+              className={`${CLASE_CAMPO} pointer-events-none flex items-center justify-center gap-1.5 px-1.5 group-has-focus-visible:ring-2 group-has-focus-visible:ring-sena/60 ${deshabilitado ? 'opacity-60' : ''}`}
+            >
+              <BanderaPais iso={paisDe(codigo)?.iso} />
+              <span className="tabular-nums">+{codigo}</span>
+              <Icono nombre="chevron" className="size-3 shrink-0 opacity-70" />
+            </div>
             <select
               aria-label={`País del ${etiqueta.toLowerCase().replace(' (opcional)', '')}`}
               value={codigo}
               disabled={deshabilitado}
               onChange={(e) => cambiarPais(e.target.value)}
-              className={`${CLASE_CAMPO} px-1 text-center [text-align-last:center]`}
+              className="absolute inset-0 size-full cursor-pointer opacity-0 disabled:cursor-not-allowed"
             >
               {PAISES_TELEFONO.map((pais) => (
                 <option key={pais.codigo} value={pais.codigo}>
-                  +{pais.codigo}
+                  {pais.nombre} (+{pais.codigo})
                 </option>
               ))}
-              {!paisDe(codigo) && <option value={codigo}>+{codigo}</option>}
+              {!paisDe(codigo) && <option value={codigo}>Otro país (+{codigo})</option>}
             </select>
           </div>
           <div className="min-w-32 flex-1">

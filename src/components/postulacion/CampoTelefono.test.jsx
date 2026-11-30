@@ -70,4 +70,17 @@ describe('CampoTelefono', () => {
     expect(screen.getByLabelText('País del teléfono').value).toBe('57')
     expect(screen.getByRole('textbox', { name: /teléfono/i }).value).toBe('3001234567')
   })
+
+  it('las opciones llevan el nombre del país y lo visible es la bandera con el prefijo', () => {
+    const { container } = render(<Envoltura />)
+    const lista = screen.getByLabelText('País del teléfono')
+    expect([...lista.options].map((o) => o.text).slice(0, 3)).toEqual(['Colombia (+57)', 'Venezuela (+58)', 'Ecuador (+593)'])
+    const visible = lista.previousElementSibling
+    expect(visible.getAttribute('aria-hidden')).toBe('true')
+    expect(visible.textContent).toBe('+57')
+    expect(visible.querySelector('svg')).not.toBeNull()
+    // Mismo valor y mismas validaciones: la lista sigue siendo la que decide el código.
+    expect(lista.value).toBe('57')
+    expect(container.querySelectorAll('select')).toHaveLength(1)
+  })
 })
