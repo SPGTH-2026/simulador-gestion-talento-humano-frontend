@@ -23,7 +23,7 @@ describe('teléfono con código del país', () => {
 
   it('quita letras y símbolos y corta al largo del país', () => {
     expect(limpiarCampo('telefono', '+57 30a0-12 34567890')).toBe('+57 3001234567')
-    expect(limpiarCampo('telefono', '+593 99 123 4567 89')).toBe('+593 991234567')
+    expect(limpiarCampo('telefono', '+593 99 123 4567 89 12')).toBe('+593 99123456789')
     expect(limpiarCampo('telefono', '+58 412-123-4567-999')).toBe('+58 4121234567')
   })
 
@@ -32,6 +32,8 @@ describe('teléfono con código del país', () => {
     expect(telefonoValido('+57 300123456')).toBe(false)
     expect(telefonoValido('+593 991234567')).toBe(true)
     expect(telefonoValido('+593 99123')).toBe(false)
+    expect(telefonoValido('+44 7911123456')).toBe(true)
+    expect(telefonoValido('+81 9012345678')).toBe(true)
     expect(telefonoValido('')).toBe(false)
   })
 })

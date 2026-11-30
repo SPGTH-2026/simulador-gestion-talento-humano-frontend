@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { useState } from 'react'
 import CampoTelefono from './CampoTelefono'
 
@@ -20,12 +20,20 @@ function Envoltura({ inicial = '', alCambiar }) {
   )
 }
 
+const botonPais = () => screen.getByRole('button', { name: 'País del teléfono' })
+
+function elegirPais(busqueda, nombre) {
+  fireEvent.click(botonPais())
+  fireEvent.change(screen.getByLabelText('Buscar país'), { target: { value: busqueda } })
+  fireEvent.click(within(screen.getByRole('listbox')).getByText(nombre))
+}
+
 describe('CampoTelefono', () => {
   it('arranca con Colombia (+57) y no deja escribir letras', () => {
     const alCambiar = vi.fn()
     render(<Envoltura alCambiar={alCambiar} />)
 
-    expect(screen.getByLabelText('País del teléfono').value).toBe('57')
+    expect(botonPais().textContent).toContain('+57')
     const entrada = screen.getByRole('textbox', { name: /teléfono/i })
     fireEvent.change(entrada, { target: { value: '30a0b1' } })
 
@@ -42,21 +50,30 @@ describe('CampoTelefono', () => {
     expect(entrada.maxLength).toBe(10)
   })
 
+  it('la lista trae todos los países y se busca por nombre sin tildes', () => {
+    render(<Envoltura />)
+    fireEvent.click(botonPais())
+
+    expect(within(screen.getByRole('listbox')).getAllByRole('option').length).toBeGreaterThan(200)
+    fireEvent.change(screen.getByLabelText('Buscar país'), { target: { value: 'peru' } })
+    expect(within(screen.getByRole('listbox')).getByText('Perú')).toBeTruthy()
+  })
+
   it('cambiar de país conserva el número y ajusta el largo', () => {
     const alCambiar = vi.fn()
     render(<Envoltura inicial="+57 3001234567" alCambiar={alCambiar} />)
 
-    fireEvent.change(screen.getByLabelText('País del teléfono'), { target: { value: '593' } })
+    elegirPais('ecuador', 'Ecuador')
 
-    expect(alCambiar).toHaveBeenLastCalledWith('+593 300123456')
-    expect(screen.getByRole('textbox', { name: /teléfono/i }).maxLength).toBe(9)
+    expect(alCambiar).toHaveBeenLastCalledWith('+593 3001234567')
+    expect(botonPais().textContent).toContain('+593')
   })
 
   it('recuerda el país elegido aunque el número esté vacío', () => {
     render(<Envoltura />)
-    fireEvent.change(screen.getByLabelText('País del teléfono'), { target: { value: '58' } })
+    elegirPais('venezuela', 'Venezuela')
 
-    expect(screen.getByLabelText('País del teléfono').value).toBe('58')
+    expect(botonPais().textContent).toContain('+58')
   })
 
   it('muestra cuántos dígitos pide el país', () => {
@@ -67,7 +84,7 @@ describe('CampoTelefono', () => {
   it('un teléfono guardado sin código se muestra como colombiano', () => {
     render(<Envoltura inicial="3001234567" />)
 
-    expect(screen.getByLabelText('País del teléfono').value).toBe('57')
+    expect(botonPais().textContent).toContain('+57')
     expect(screen.getByRole('textbox', { name: /teléfono/i }).value).toBe('3001234567')
   })
 })

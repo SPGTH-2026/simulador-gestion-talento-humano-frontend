@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import Campo from '../ui/Campo'
 import { CLASE_CAMPO } from '../../lib/estilos'
+import SelectorPais from './SelectorPais'
 import {
-  PAISES_TELEFONO,
   PAIS_POR_DEFECTO,
   armarTelefono,
   ayudaTelefono,
@@ -32,20 +32,12 @@ export default function CampoTelefono({ etiqueta, requerido = false, valor, onCa
         <div className="flex flex-wrap gap-2">
           {/* El ancho va en el contenedor: el campo base ya es w-full y anularía un ancho puesto en la propia lista. */}
           <div className="w-24 shrink-0">
-            <select
-              aria-label={`País del ${etiqueta.toLowerCase().replace(' (opcional)', '')}`}
-              value={codigo}
-              disabled={deshabilitado}
-              onChange={(e) => cambiarPais(e.target.value)}
-              className={`${CLASE_CAMPO} px-1 text-center [text-align-last:center]`}
-            >
-              {PAISES_TELEFONO.map((pais) => (
-                <option key={pais.codigo} value={pais.codigo}>
-                  +{pais.codigo}
-                </option>
-              ))}
-              {!paisDe(codigo) && <option value={codigo}>+{codigo}</option>}
-            </select>
+            <SelectorPais
+              etiqueta={`País del ${etiqueta.toLowerCase().replace(' (opcional)', '')}`}
+              codigo={codigo}
+              deshabilitado={deshabilitado}
+              onElegir={cambiarPais}
+            />
           </div>
           <div className="min-w-32 flex-1">
             <input
