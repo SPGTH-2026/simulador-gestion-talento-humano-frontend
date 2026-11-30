@@ -1,3 +1,4 @@
+import InsigniaContador from './InsigniaContador'
 import { useEffect, useId, useRef, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import Icono from '../ui/Icono'
@@ -81,14 +82,7 @@ export default function CampanaNotificaciones() {
         className={`${CLASE_BOTON_ICONO} relative focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sena/60 ${activa ? 'bg-sena-hundido text-sena-azul dark:bg-white/10 dark:text-white' : ''}`}
       >
         <Icono nombre="campana" />
-        {noLeidas > 0 && (
-          <span
-            aria-hidden="true"
-            className="absolute -right-0.5 -top-0.5 grid min-w-5 place-items-center rounded-full bg-red-600 px-1 text-[11px] font-semibold leading-5 text-white tabular-nums"
-          >
-            {noLeidas > 99 ? '99+' : noLeidas}
-          </span>
-        )}
+        <InsigniaContador cantidad={noLeidas} />
       </button>
       {abierto && (
         <PanelNotificaciones
