@@ -99,16 +99,16 @@ describe('Página de notificaciones', () => {
 
   it('al abrir un aviso sin leer lo marca y lleva a su destino', async () => {
     api.listaNotificaciones.mockResolvedValue(
-      respuesta([aviso({ id: 7, titulo: 'Debes corregir documentos', url: '/mis-postulaciones' })]),
+      respuesta([aviso({ id: 7, tipo: 'postulacion_enviada', titulo: 'Postulación enviada', url: '/mis-postulaciones' })]),
     )
     api.marcarNotificacionLeida.mockResolvedValue(
-      aviso({ id: 7, titulo: 'Debes corregir documentos', url: '/mis-postulaciones', leida: true }),
+      aviso({ id: 7, tipo: 'postulacion_enviada', titulo: 'Postulación enviada', url: '/mis-postulaciones', leida: true }),
     )
 
     montar()
     // «Ver postulación» es un enlace real de texto; la tarjeta ya no es un botón.
     const enlace = await screen.findByRole('link', { name: 'Ver postulación' })
-    expect(screen.queryByRole('button', { name: /debes corregir documentos/i })).toBeNull()
+    expect(screen.queryByRole('button', { name: /postulación enviada/i })).toBeNull()
     fireEvent.click(enlace)
 
     expect(await screen.findByText('Pantalla de postulaciones')).toBeTruthy()

@@ -12,10 +12,19 @@ const ACCIONES_POR_RUTA = [
 export function accionDeNotificacion(item) {
   if (!item.url) return null
   if (item.tipo === 'citacion') return 'Ver citación'
+  if (item.tipo === 'correccion_solicitada') return 'Corregir documentos'
   if (item.tipo === 'resultado_seleccion') return 'Ver resultado'
   if (item.tipo === 'correccion_respondida' && item.url.startsWith('/evaluacion/evaluar')) return 'Revisar corrección'
   return ACCIONES_POR_RUTA.find(([ruta]) => item.url.startsWith(ruta))?.[1] ?? 'Abrir'
 }
+
+/**
+ * A dónde lleva el aviso. Los avisos nuevos de «Debes corregir documentos» traen la corrección de su postulación
+ * (`/postulaciones/{id}/documentos?correccion=1`). Los anteriores solo traían `/mis-postulaciones` y no guardaron de qué postulación
+ * eran: no se adivina (ni por el texto ni por la fecha) y abren «Mis evaluaciones», donde cada corrección muestra su estado actual
+ * (vigente, enviada o vencida) con su acceso a Corregir documentos.
+ */
+export const destinoDeNotificacion = (item) => (item.tipo === 'correccion_solicitada' && item.url === '/mis-postulaciones' ? '/mis-evaluaciones' : item.url)
 
 /**
  * El texto guardado puede traer la aclaración «(hora de Colombia)» (los avisos de citas); en pantalla es redundante porque todo el

@@ -63,3 +63,32 @@ describe('aviso de resultado de selección', () => {
     expect(screen.getByRole('link', { name: /Ver resultado/ }).getAttribute('href')).toBe('/postulaciones/477/documentos#resultado-seleccion')
   })
 })
+
+describe('aviso «Debes corregir documentos»', () => {
+  const montarAviso = (url) =>
+    render(
+      <MemoryRouter>
+        <FilaNotificacion
+          item={{ ...item('2026-11-29T19:35:00+00:00'), tipo: 'correccion_solicitada', titulo: 'Debes corregir documentos', url }}
+          onLeer={() => {}}
+          onOcultar={() => {}}
+          onRestaurar={() => {}}
+        />
+      </MemoryRouter>,
+    )
+
+  it('uno nuevo ofrece «Corregir documentos» y abre la corrección de su postulación', () => {
+    montarAviso('/postulaciones/51/documentos?correccion=1')
+    expect(screen.getByRole('link', { name: 'Corregir documentos' }).getAttribute('href')).toBe('/postulaciones/51/documentos?correccion=1')
+  })
+
+  it('uno anterior (solo con /mis-postulaciones) no inventa la postulación: abre Mis evaluaciones', () => {
+    montarAviso('/mis-postulaciones')
+    expect(screen.getByRole('link', { name: 'Corregir documentos' }).getAttribute('href')).toBe('/mis-evaluaciones')
+  })
+
+  it('el aviso del personal, sin destino, no ofrece acción', () => {
+    montarAviso(null)
+    expect(screen.queryByRole('link', { name: 'Corregir documentos' })).toBeNull()
+  })
+})

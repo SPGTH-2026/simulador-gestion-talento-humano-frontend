@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import Icono from '../ui/Icono'
 import { CLASE_CHIP, CLASE_TEXTO_PARTIDO, CLASE_TEXTO_SUAVE } from '../../lib/estilos'
-import { accionDeNotificacion, mensajeDeNotificacion } from '../../lib/notificaciones'
+import { accionDeNotificacion, destinoDeNotificacion, mensajeDeNotificacion } from '../../lib/notificaciones'
 import { formatearFechaHoraExacta } from '../../lib/ventanaPostulacion'
 
 // Una notificación, igual en el panel de la campana y en la página. Orden: título, mensaje, fecha y acciones.
@@ -44,7 +44,7 @@ export default function FilaNotificacion({ item, onAbrir, onMarcar, onOcultar, o
         {hayAcciones && (
           <span className="-mb-2 flex flex-wrap gap-x-4">
             {accion && (
-              <Link to={item.url} onClick={() => onAbrir(item)} className={CLASE_ENLACE}>
+              <Link to={destinoDeNotificacion(item)} onClick={() => onAbrir(item)} className={CLASE_ENLACE}>
                 {accion}
               </Link>
             )}
