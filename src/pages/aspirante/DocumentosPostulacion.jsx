@@ -2,6 +2,9 @@ import { useState } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import EtiquetaPostulacion from '../../components/convocatorias/EtiquetaPostulacion'
 import BloqueResultadoSeleccion from '../../components/postulacion/BloqueResultadoSeleccion'
+import VistaConsultaPostulacion from '../../components/postulacion/VistaConsultaPostulacion'
+import { useResultadoSeleccion } from '../../components/postulacion/useResultadoSeleccion'
+import { EsqueletoDetalle } from '../../components/ui/Esqueleto'
 import PanelDocumentosPostulacion from '../../components/postulacion/PanelDocumentosPostulacion'
 import Boton from '../../components/ui/Boton'
 import Icono from '../../components/ui/Icono'
@@ -25,6 +28,12 @@ export default function DocumentosPostulacion({ soloCorreccion = false }) {
 function Contenido({ postulacionId, modoCorreccion }) {
   const navigate = useNavigate()
   const [estado, setEstado] = useState(null)
+  // En la pantalla de corrección no hay resultado que consultar: no se pide.
+  const resultado = useResultadoSeleccion(postulacionId, !modoCorreccion)
+  // Con resultado publicado la postulación se consulta (historial); antes, o si no participa, sigue el panel de siempre. Mientras
+  // se sabe, una sola espera: así no aparece el formulario un instante y luego cambia.
+  const consulta = resultado.publicado
+  const esperando = !modoCorreccion && resultado.fase === 'cargando'
 
   const alEnviar = () =>
     navigate('/mis-postulaciones', {
@@ -59,22 +68,28 @@ function Contenido({ postulacionId, modoCorreccion }) {
 
       <div>
         <h1 className={CLASE_TITULO_PAGINA}>
-          {modoCorreccion ? 'Corregir documentos' : 'Documentos de la postulación'}
+          {modoCorreccion ? 'Corregir documentos' : consulta ? 'Tu postulación' : 'Documentos de la postulación'}
         </h1>
         <p className="text-xs text-slate-500 dark:text-sena-texto-suave">
           {estado ? estado.convocatoria?.nombre : 'Cargando…'}
         </p>
       </div>
 
-      {!modoCorreccion && <BloqueResultadoSeleccion postulacionId={postulacionId} />}
+      {!modoCorreccion && <BloqueResultadoSeleccion resultado={resultado} convocatoria={estado?.convocatoria?.nombre} />}
 
-      <PanelDocumentosPostulacion
-        postulacionId={postulacionId}
-        onEstadoChange={setEstado}
-        onEnviado={alEnviar}
-        modoCorreccion={modoCorreccion}
-        onCorreccionEnviada={alEnviarCorreccion}
-      />
+      {esperando ? (
+        <EsqueletoDetalle texto="Cargando tu postulación…" bloques={2} />
+      ) : consulta ? (
+        <VistaConsultaPostulacion postulacionId={postulacionId} onEstadoChange={setEstado} />
+      ) : (
+        <PanelDocumentosPostulacion
+          postulacionId={postulacionId}
+          onEstadoChange={setEstado}
+          onEnviado={alEnviar}
+          modoCorreccion={modoCorreccion}
+          onCorreccionEnviada={alEnviarCorreccion}
+        />
+      )}
     </div>
   )
 }

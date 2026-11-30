@@ -1,4 +1,4 @@
-import ResultadoEnLista from './ResultadoEnLista'
+import EtiquetaResultado from './EtiquetaResultado'
 import { Link } from 'react-router-dom'
 import EtiquetaPostulacion from '../../components/convocatorias/EtiquetaPostulacion'
 import Boton from '../../components/ui/Boton'
@@ -33,7 +33,7 @@ export const CLASE_ENLACE_TITULO =
 // Si la convocatoria está CERRADA el título NO es un enlace: su detalle ya no
 // está disponible para quien no gestiona (el backend responde 404), así que el
 // enlace llevaría a un error. Se muestra como texto plano con el mismo tamaño.
-export function BloqueConvocatoria({ convocatoria }) {
+export function BloqueConvocatoria({ convocatoria, resultado = null }) {
   const secundaria = [convocatoria?.cargo, convocatoria?.area].filter(Boolean).join(' · ')
 
   const cerrada =
@@ -66,6 +66,7 @@ export function BloqueConvocatoria({ convocatoria }) {
           {secundaria}
         </p>
       )}
+      {resultado && <EtiquetaResultado resultado={resultado} />}
     </div>
   )
 }
@@ -85,7 +86,6 @@ export function BloqueEstadoPostulacion({ postulacion, alinear = 'centro' }) {
           Retirada el {formatearFechaHora(postulacion.fecha_retiro)}
         </span>
       )}
-      <ResultadoEnLista postulacion={postulacion} alinear={alinear} />
     </div>
   )
 }
@@ -98,6 +98,7 @@ export function BloqueAcciones({
   ventanaAbierta,
   enVuelo,
   irADocumentos,
+  irAResultado,
   cambiarEstado,
   reabrir,
   descartar,
@@ -106,7 +107,7 @@ export function BloqueAcciones({
 
   return (
     <div className="flex flex-col items-end gap-1">
-      <div className="flex flex-nowrap items-center justify-end gap-2">
+      <div className={`flex items-center justify-end gap-2 ${postulacion.resultado_seleccion ? 'flex-wrap' : 'flex-nowrap'}`}>
         {codigo === 'borrador' && (
           <>
             <Boton
@@ -132,8 +133,14 @@ export function BloqueAcciones({
 
         {codigo === 'postulada' && (
           <>
+            {/* Con resultado publicado, «Ver resultado» es la acción principal y los documentos pasan a secundaria. */}
+            {postulacion.resultado_seleccion && (
+              <Boton variante="primario" tamano="tactil" className={CLASE_ACCION} disabled={enVuelo} onClick={() => irAResultado(postulacion)}>
+                Ver resultado
+              </Boton>
+            )}
             <Boton
-              variante="primario"
+              variante={postulacion.resultado_seleccion ? 'contorno' : 'primario'}
               tamano="tactil"
               className={CLASE_ACCION}
               disabled={enVuelo}

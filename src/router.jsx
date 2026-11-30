@@ -6,6 +6,8 @@ import PermissionRoute from './auth/PermissionRoute'
 import AuthLayout from './layouts/AuthLayout'
 import AppLayout from './layouts/AppLayout'
 import PantallaCarga from './components/ui/PantallaCarga'
+import EsqueletoConvocatoria from './components/convocatorias/EsqueletoConvocatoria'
+import { useAuth } from './auth/useAuth'
 import LayoutInformativo from './layouts/LayoutInformativo'
 import { paginasInformativasActivas } from './config/paginasInformativas'
 
@@ -32,6 +34,8 @@ const ConvocatoriasListado = lazy(() => import('./pages/convocatorias/Convocator
 const ConvocatoriaNueva = lazy(() => import('./pages/convocatorias/ConvocatoriaNueva'))
 const ConvocatoriaEditar = lazy(() => import('./pages/convocatorias/ConvocatoriaEditar'))
 const ConvocatoriaDetalle = lazy(() => import('./pages/convocatorias/ConvocatoriaDetalle'))
+// Mientras llega el código del detalle se muestra el MISMO esqueleto que mientras llegan sus datos (una sola espera).
+const FallbackConvocatoria = () => <EsqueletoConvocatoria conPestanas={useAuth().user?.role === 'aspirante'} />
 const DocumentosListado = lazy(() => import('./pages/documentos/DocumentosListado'))
 const PortafolioDetalle = lazy(() => import('./pages/documentos/PortafolioDetalle'))
 const EvaluacionListado = lazy(() => import('./pages/evaluacion/EvaluacionListado'))
@@ -94,7 +98,7 @@ export default function AppRouter() {
 
           <Route element={<PermissionRoute permiso="convocatorias:ver" />}>
             <Route path="convocatorias" element={<ConvocatoriasListado />} />
-            <Route path="convocatorias/:id" element={<ConvocatoriaDetalle />} />
+            <Route path="convocatorias/:id" element={<Suspense fallback={<FallbackConvocatoria />}><ConvocatoriaDetalle /></Suspense>} />
           </Route>
           <Route element={<PermissionRoute permiso="convocatorias:gestionar" />}>
             <Route path="convocatorias/nueva" element={<ConvocatoriaNueva />} />

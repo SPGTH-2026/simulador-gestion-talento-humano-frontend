@@ -139,6 +139,8 @@ export function useMisPostulaciones() {
   // documentos de una postulada).
   const irADocumentos = (postulacion) =>
     navigate(`/postulaciones/${postulacion.id}/documentos`)
+  // El resultado publicado se consulta en el bloque de la postulación (se llega a él cuando carga).
+  const irAResultado = (postulacion) => navigate(`/postulaciones/${postulacion.id}/documentos#resultado-seleccion`)
 
   // Datos de una postulación que usan los bloques de arriba.
   const contexto = (postulacion) => {
@@ -150,6 +152,7 @@ export function useMisPostulaciones() {
       ventanaAbierta: estadoVentana(convocatoria) === 'abierta',
       enVuelo: accionandoId === postulacion.id,
       irADocumentos,
+      irAResultado,
       cambiarEstado,
       reabrir,
       descartar,

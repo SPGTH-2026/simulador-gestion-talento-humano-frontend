@@ -1,5 +1,5 @@
 import { useAccionesDetalle } from './useAccionesDetalle'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { origenDe } from '../../lib/menuActivo'
 import { detalleConvocatoria } from '../../api/convocatorias'
@@ -13,8 +13,7 @@ import EtiquetaPostulacion from '../../components/convocatorias/EtiquetaPostulac
 import Boton from '../../components/ui/Boton'
 import { MensajeError } from '../../components/ui/Mensaje'
 import Icono from '../../components/ui/Icono'
-import Cargando from '../../components/ui/Cargando'
-import { EsqueletoDetalle } from '../../components/ui/Esqueleto'
+import EsqueletoConvocatoria from '../../components/convocatorias/EsqueletoConvocatoria'
 import { CLASE_TARJETA } from '../../lib/estilos'
 
 // Lógica de ContenidoDetalle: estado, efectos y manejadores. Devuelve todo en un objeto (ctx) para la vista.
@@ -47,10 +46,15 @@ export function useContenidoDetalle({ id }) {
   const useaccionesdetalleBloque = useAccionesDetalle({ accionando, confirmar, detalle, navigate, puedeGestionar, setAccionando, setDetalle, setErrorAccion, user })
   const { accionInferior, accionesGestion, avanzarEstado, editable, esAspirantePublicada, estadoPostulacion, hayAcciones, irADocumentos, mostrarPanel, paso, ventana } = useaccionesdetalleBloque
 
+  // Lectura en vuelo: si el efecto se ejecuta dos veces seguidas (StrictMode en desarrollo) comparten UNA petición.
+  const lectura = useRef({ clave: null, promesa: null })
+
   useEffect(() => {
     let activo = true
 
-    detalleConvocatoria(id)
+    const clave = `${id}|${intento}`
+    if (lectura.current.clave !== clave) lectura.current = { clave, promesa: detalleConvocatoria(id) }
+    lectura.current.promesa
       .then((res) => {
         if (!activo) return
         setDetalle(res.data)
@@ -104,7 +108,7 @@ export function useContenidoDetalle({ id }) {
   }
 
   if (cargando) {
-    return <EsqueletoDetalle texto="Cargando convocatoria…" bloques={3} />
+    return <EsqueletoConvocatoria onVolver={() => navigate(volverA)} conPestanas={user?.role === 'aspirante'} />
   }
 
   // El aspirante postulado a una convocatoria que ya no está publicada (el
@@ -194,7 +198,7 @@ export function useContenidoDetalle({ id }) {
   }
 
   if (buscandoResumen) {
-    return <Cargando>Consultando tu postulación…</Cargando>
+    return <EsqueletoConvocatoria texto="Consultando tu postulación…" onVolver={() => navigate(volverA)} />
   }
 
   if (error || !detalle) {

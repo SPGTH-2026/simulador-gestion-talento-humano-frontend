@@ -80,7 +80,7 @@ export default function MisPostulaciones() {
                       className="border-b border-slate-100 align-middle last:border-0 hover:bg-sena-cielo/20 dark:border-sena-borde/60 dark:hover:bg-sena-superficie-alta/20"
                     >
                       <td className="p-3">
-                        <BloqueConvocatoria convocatoria={p.convocatoria} />
+                        <BloqueConvocatoria convocatoria={p.convocatoria} resultado={p.resultado_seleccion} />
                       </td>
                       <td className="whitespace-nowrap p-3 text-center text-slate-700 dark:text-sena-texto">
                         {formatearFechaHora(p.fecha_postulacion)}
@@ -108,7 +108,7 @@ export default function MisPostulaciones() {
 
               return (
                 <li key={p.id} className={`${CLASE_TARJETA} flex flex-col gap-3 p-4`}>
-                  <BloqueConvocatoria convocatoria={p.convocatoria} />
+                  <BloqueConvocatoria convocatoria={p.convocatoria} resultado={p.resultado_seleccion} />
 
                   {/* Datos alineados a la izquierda, como el título: dos columnas en teléfono y tres desde 'sm', para que
                       una tarjeta ancha no reparta los datos con huecos ni los centre. */}

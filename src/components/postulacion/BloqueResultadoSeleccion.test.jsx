@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import BloqueResultadoSeleccion from './BloqueResultadoSeleccion'
+import { useResultadoSeleccion } from './useResultadoSeleccion'
 import * as api from '../../api/postulaciones'
 
 vi.mock('../../api/postulaciones', () => ({ resultadoSeleccion: vi.fn() }))
@@ -12,10 +13,16 @@ afterEach(() => {
   vi.clearAllMocks()
 })
 
+function Arnes() {
+  return <BloqueResultadoSeleccion resultado={useResultadoSeleccion(5)} />
+}
+
 const montar = (ruta = '/postulaciones/5/documentos') =>
   render(
     <MemoryRouter initialEntries={[ruta]}>
-      <BloqueResultadoSeleccion postulacionId={5} />
+      <main>
+        <Arnes />
+      </main>
     </MemoryRouter>,
   )
 
@@ -60,12 +67,17 @@ describe('Resultado de selección del aspirante', () => {
   it('con #resultado-seleccion espera a los datos y deja el foco en el título', async () => {
     let resolver
     api.resultadoSeleccion.mockReturnValue(new Promise((r) => (resolver = r)))
-    Element.prototype.scrollIntoView = vi.fn()
+    const scrollTo = vi.fn()
+    HTMLElement.prototype.scrollTo = scrollTo
+    const scrollIntoView = vi.fn()
+    Element.prototype.scrollIntoView = scrollIntoView
     montar('/postulaciones/5/documentos#resultado-seleccion')
-    expect(Element.prototype.scrollIntoView).not.toHaveBeenCalled()
+    expect(scrollTo).not.toHaveBeenCalled()
     resolver({ aplica: true, publicado: true, resultado: 'seleccionado', publicado_at: '2026-11-29T20:35:00+00:00' })
     await screen.findByText('Seleccionado')
-    await waitFor(() => expect(Element.prototype.scrollIntoView).toHaveBeenCalled())
+    await waitFor(() => expect(scrollTo).toHaveBeenCalled())
+    // Nunca scrollIntoView: movería también el marco de la aplicación.
+    expect(scrollIntoView).not.toHaveBeenCalled()
     expect(document.activeElement).toBe(screen.getByRole('heading', { name: 'Resultado de selección de tu postulación' }))
   })
 })

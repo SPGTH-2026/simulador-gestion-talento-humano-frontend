@@ -17,16 +17,16 @@ const lugar = (departamento, municipio) => [municipio?.nombre, departamento?.nom
 
 // Datos personales de la postulación para quien evalúa o contrata, de SOLO LECTURA. Si el aspirante es menor de edad muestra
 // también los de su representante legal: la autorización se firma en persona al contratar y con estos datos se le localiza.
-export default function DatosAspirante({ datos, esMenor }) {
+export default function DatosAspirante({ datos, esMenor, titulo = 'Datos del aspirante', descripcion = 'Los declaró en esta postulación. Son de solo lectura.' }) {
   const edad = edadDe(datos.fecha_nacimiento)
 
   return (
     <section aria-labelledby="datos-aspirante-titulo" className={`${CLASE_TARJETA} flex flex-col gap-4 p-4 sm:p-5`}>
       <div>
         <h2 id="datos-aspirante-titulo" className={`text-lg font-semibold ${CLASE_TITULO_SECCION}`}>
-          Datos del aspirante
+          {titulo}
         </h2>
-        <p className={`mt-1 text-sm ${CLASE_TEXTO_SUAVE}`}>Los declaró en esta postulación. Son de solo lectura.</p>
+        <p className={`mt-1 text-sm ${CLASE_TEXTO_SUAVE}`}>{descripcion}</p>
       </div>
 
       <dl className="grid gap-x-6 gap-y-3 sm:grid-cols-2 lg:grid-cols-3">
