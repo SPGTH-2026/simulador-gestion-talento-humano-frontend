@@ -313,8 +313,9 @@ export default function EvaluacionEvaluar() {
             </Mensaje>
           )}
 
+          {/* Mismo orden en pantalla, en el documento y con teclado: Guardar, Enviar a corrección y, al final, la acción principal. */}
           {!sinEdicion && (
-            <div className="flex flex-col-reverse gap-2 sm:flex-row sm:flex-wrap sm:justify-end">
+            <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:justify-end">
               <Boton
                 ref={botonBorrador}
                 variante="contorno"
