@@ -92,3 +92,27 @@ describe('aviso «Debes corregir documentos»', () => {
     expect(screen.queryByRole('link', { name: 'Corregir documentos' })).toBeNull()
   })
 })
+
+describe('aviso «Recepción de postulaciones cerrada»', () => {
+  const montarCierre = (url) =>
+    render(
+      <MemoryRouter>
+        <FilaNotificacion
+          item={{ ...item('2026-11-29T19:35:00+00:00'), tipo: 'convocatoria_recepcion_cerrada', titulo: 'Recepción de postulaciones cerrada', url }}
+          onLeer={() => {}}
+          onOcultar={() => {}}
+          onRestaurar={() => {}}
+        />
+      </MemoryRouter>,
+    )
+
+  it('a quien no se postuló no le ofrece ir al listado de convocatorias (tampoco los avisos antiguos)', () => {
+    montarCierre('/convocatorias')
+    expect(screen.queryByRole('link')).toBeNull()
+  })
+
+  it('a quien sí se postuló sigue llevándolo a su postulación', () => {
+    montarCierre('/mis-postulaciones')
+    expect(screen.getByRole('link', { name: 'Ver postulación' }).getAttribute('href')).toBe('/mis-postulaciones')
+  })
+})

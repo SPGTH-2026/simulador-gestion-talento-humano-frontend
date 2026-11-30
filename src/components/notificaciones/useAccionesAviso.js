@@ -26,7 +26,8 @@ export function useAccionesAviso({ alAbrir, alCambiarVisibilidad } = {}) {
     }
   }
 
-  const marcar = (item) => ejecutar(item, marcarLeida)
+  // Leer también es optimista e inmediato: no espera a otra acción ni la bloquea.
+  const marcar = (item) => ejecutar(item, marcarLeida, true)
   // «Ver …» es un enlace real: navega al instante y la lectura se registra en paralelo (si falla, se reintentará la próxima vez).
   const abrir = (item) => {
     if (!item.leida) marcarLeida(item).catch(() => {})

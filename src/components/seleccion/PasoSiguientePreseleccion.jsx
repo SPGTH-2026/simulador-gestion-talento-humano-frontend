@@ -1,28 +1,15 @@
-import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../../auth/useAuth'
-import { rankingConvocatoria } from '../../api/seleccion'
 import { CLASE_CAJA_SUAVE, CLASE_TEXTO_FUERTE, CLASE_TEXTO_SUAVE } from '../../lib/estilos'
 import { rutaRanking } from '../../lib/pasosSeleccion'
 
 // «Siguiente paso» de Preselección: cuando ya hay candidatos listos, lleva a Ranking. Con TODOS listos dice que la preselección está
-// completa; con solo algunos, cuántos faltan (se puede avanzar con los listos). Las cifras son las del Ranking (la misma regla de
-// «listo»). Si no se pueden leer o no hay candidatos listos, no muestra nada: nunca afirma que la preselección esté completa sin saberlo.
-export default function PasoSiguientePreseleccion({ convocatoriaId }) {
+// completa; con solo algunos, cuántos faltan (se puede avanzar con los listos). Las cifras (`meta.listos` y `meta.no_listos`, de toda la
+// convocatoria) llegan en la MISMA respuesta que la tabla de candidatos: no hay una petición aparte. Sin ellas o sin candidatos listos
+// no muestra nada: nunca afirma que la preselección esté completa sin saberlo.
+export default function PasoSiguientePreseleccion({ convocatoriaId, meta }) {
   const { can } = useAuth()
-  const [cifras, setCifras] = useState(null)
-
-  useEffect(() => {
-    let vigente = true
-    // Dentro de una promesa: un fallo al pedirlo (también uno síncrono) se queda en «sin cifras» y no rompe la pantalla de candidatos.
-    Promise.resolve()
-      .then(() => rankingConvocatoria(convocatoriaId, { page: 1 }))
-      .then((res) => vigente && setCifras({ listos: res.meta?.listos ?? 0, faltan: res.meta?.no_listos ?? 0 }))
-      .catch(() => vigente && setCifras(null))
-    return () => {
-      vigente = false
-    }
-  }, [convocatoriaId])
+  const cifras = typeof meta?.listos === 'number' ? { listos: meta.listos, faltan: meta.no_listos ?? 0 } : null
 
   if (!cifras || cifras.listos === 0 || !can('seleccion:ver')) return null
   const completa = cifras.faltan === 0

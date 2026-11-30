@@ -161,7 +161,7 @@ export default function PanelCandidatos({ convocatoriaId, activo = true }) {
         </div>
       )}
 
-      {hayFilas && <PasoSiguientePreseleccion convocatoriaId={convocatoriaId} />}
+      {hayFilas && <PasoSiguientePreseleccion convocatoriaId={convocatoriaId} meta={meta} />}
 
       {hayFilas && (
         <div className={`${CLASE_TARJETA_PLANA} overflow-hidden ${cargando ? 'opacity-60' : ''}`}>

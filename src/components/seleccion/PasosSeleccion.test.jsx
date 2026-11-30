@@ -50,7 +50,8 @@ describe('PasoSiguienteSeleccion', () => {
 
     expect(screen.getByText(/Programa la cita de cada actividad y, después, registra su nota/)).toBeTruthy()
     expect(hrefDe('Ir a los candidatos')).toBe('/seleccion/preseleccion?convocatoria=108')
-    expect(hrefDe('Ver Ranking y finalistas')).toBe('/seleccion?convocatoria=108&pestana=ranking')
+    // Un solo paso: Ranking lo ofrece después el aviso de Preselección.
+    expect(screen.queryByRole('link', { name: 'Ver Ranking y finalistas' })).toBeNull()
     expect(screen.getByText('¿Qué necesita un candidato para quedar listo?').closest('details').textContent).toMatch(/todas las actividades configuradas/)
   })
 

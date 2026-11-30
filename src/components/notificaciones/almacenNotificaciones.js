@@ -104,13 +104,24 @@ const guardarCambio = (nuevo, extra = {}) =>
   emitir({ cambios: { ...estado.cambios, [nuevo.id]: nuevo }, items: estado.items.map((n) => (n.id === nuevo.id ? nuevo : n)), ...extra })
 const menos = (n) => Math.max(0, n - 1)
 
-/** Marca UN aviso como leído (idempotente). Lo conserva en la lista del panel (ya leído) hasta el siguiente refresco. Lanza si falla. */
+/**
+ * Marca UN aviso como leído (idempotente). OPTIMISTA, como ocultar: el aviso y el contador cambian al instante y la petición sigue en
+ * segundo plano; si falla se deshace exactamente y se lanza el error. Lo conserva en la lista del panel (ya leído) hasta el siguiente refresco.
+ */
 export async function marcarLeida(item) {
   const previo = actual(item)
   if (previo.leida) return
-  const nuevo = await marcarNotificacionLeida(item.id)
+  const antes = { items: estado.items, noLeidas: estado.noLeidas, cambios: estado.cambios }
   version += 1
-  guardarCambio(nuevo, { noLeidas: previo.oculta ? estado.noLeidas : menos(estado.noLeidas) })
+  guardarCambio({ ...previo, leida: true }, { noLeidas: previo.oculta ? estado.noLeidas : menos(estado.noLeidas) })
+  try {
+    const nuevo = await marcarNotificacionLeida(item.id)
+    guardarCambio(nuevo)
+  } catch (e) {
+    emitir({ ...antes, cambios: { ...estado.cambios, [item.id]: previo } })
+    refrescarNotificaciones()
+    throw e
+  }
 }
 
 // Ocultar y restaurar son OPTIMISTAS: el cambio se ve al instante (la fila sale o vuelve, el contador se ajusta) y la petición sigue en
@@ -166,11 +177,18 @@ export async function restaurar(item) {
   refrescarNotificaciones()
 }
 
-/** Marca como leídas solo las visibles sin leer (las ocultas no cambian). */
+/** Marca como leídas solo las visibles sin leer (las ocultas no cambian). Optimista: se ve al instante y, si falla, se deshace. */
 export async function marcarTodasLeidas() {
-  await marcarTodasNotificacionesLeidas()
+  const antes = { items: estado.items, noLeidas: estado.noLeidas, cambios: estado.cambios }
   version += 1
   emitir({ items: estado.items.map((n) => ({ ...n, leida: true })), noLeidas: 0, cambios: {} })
+  try {
+    await marcarTodasNotificacionesLeidas()
+  } catch (e) {
+    emitir(antes)
+    refrescarNotificaciones()
+    throw e
+  }
 }
 
 const suscribir = (f) => {

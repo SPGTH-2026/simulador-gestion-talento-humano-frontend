@@ -24,6 +24,7 @@ export default function DialogoPublicarResultados({ convocatoriaId, onPublicada,
   const [datos, setDatos] = useState(null)
   const [error, setError] = useState('')
   const [enviando, setEnviando] = useState(false)
+  const [confirmado, setConfirmado] = useState(false)
   const montado = useRef(true)
 
   useEffect(() => {
@@ -40,7 +41,7 @@ export default function DialogoPublicarResultados({ convocatoriaId, onPublicada,
     setEnviando(true)
     setError('')
     try {
-      const res = await publicarResultados(convocatoriaId)
+      const res = await publicarResultados(convocatoriaId, confirmado)
       if (montado.current) onPublicada(res)
     } catch (e) {
       if (!montado.current) return
@@ -75,13 +76,29 @@ export default function DialogoPublicarResultados({ convocatoriaId, onPublicada,
               </p>
               <ul className="flex flex-col gap-2 text-sm">
                 <Fila titulo="Seleccionados" valor={r.seleccionados} />
-                <Fila titulo="Finalistas no seleccionados" valor={r.finalistas_no_seleccionados} />
+                <Fila titulo="Finalistas no seleccionados" valor={r.finalistas_no_seleccionados} nota={r.por_cupos > 0 ? `Incluye ${r.por_cupos} sin decisión por falta de cupo.` : undefined} />
                 <Fila titulo="Participantes que no llegaron a finalistas" valor={r.no_finalistas} nota="Verán «No seleccionado»; no se les crea ninguna decisión interna." />
               </ul>
               <p className={`text-xs ${CLASE_TEXTO_SUAVE}`}>
                 Cupos ocupados: <span className="tabular-nums">{r.cupos.cupos_ocupados}</span> de <span className="tabular-nums">{r.cupos.vacantes_totales}</span>. No hace falta ocuparlos todos.
               </p>
             </div>
+
+            {datos.requiere_confirmacion && (
+              <div className={`${CLASE_CAJA_SUAVE} flex flex-col gap-2 border-l-4 border-l-sena-cielo p-3 dark:border-l-sena-borde`}>
+                <p className={`text-sm font-semibold ${CLASE_TEXTO_FUERTE}`}>
+                  {r.por_cupos} {r.por_cupos === 1 ? 'finalista sin decisión' : 'finalistas sin decisión'}, sin cupos disponibles
+                </p>
+                <p className={`text-sm ${CLASE_TEXTO_SUAVE}`}>
+                  Los cupos están ocupados, así que al publicar quedarán como «No seleccionado» y su decisión se registrará con este motivo:
+                  «{datos.motivo_por_cupos}» Nadie se selecciona automáticamente.
+                </p>
+                <label className={`flex min-h-11 cursor-pointer items-start gap-3 text-sm ${CLASE_TEXTO_FUERTE}`}>
+                  <input type="checkbox" checked={confirmado} disabled={enviando} onChange={(e) => setConfirmado(e.target.checked)} className="mt-0.5 size-5 shrink-0 cursor-pointer accent-sena-oscuro" />
+                  Entiendo y confirmo que quedarán como «No seleccionado».
+                </label>
+              </div>
+            )}
 
             {datos.bloqueos.length > 0 && (
               <div className="flex flex-col gap-3" role="alert">
@@ -112,7 +129,7 @@ export default function DialogoPublicarResultados({ convocatoriaId, onPublicada,
           <Boton variante="contorno" tamano="tactil" onClick={onCerrar} disabled={enviando}>
             Cancelar
           </Boton>
-          <Boton tamano="tactil" onClick={confirmar} ocupado={enviando} disabled={!datos?.puede_publicar || enviando}>
+          <Boton tamano="tactil" onClick={confirmar} ocupado={enviando} disabled={!datos?.puede_publicar || (datos.requiere_confirmacion && !confirmado) || enviando}>
             {enviando ? 'Publicando…' : 'Publicar resultados'}
           </Boton>
         </div>

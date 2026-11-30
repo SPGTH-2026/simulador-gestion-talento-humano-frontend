@@ -198,5 +198,10 @@ export const compararCandidatos = (convocatoriaId, postulaciones) =>
 export const resumenPublicacion = (convocatoriaId) =>
   client.get(`/seleccion/convocatorias/${convocatoriaId}/resultados`).then((res) => res.data.data)
 
-export const publicarResultados = (convocatoriaId) =>
-  client.post(`/seleccion/convocatorias/${convocatoriaId}/resultados/publicar`).then((res) => res.data.data)
+// Con los cupos agotados y finalistas sin decisión (resumen.por_cupos > 0 / requiere_confirmacion) hay que mandar
+// { confirmar_pendientes: true }: quedan «No seleccionado» con el motivo predeterminado (motivo_por_cupos). Sin confirmar: 409
+// { codigo: 'confirmacion_requerida' }.
+export const publicarResultados = (convocatoriaId, confirmarPendientes = false) =>
+  client
+    .post(`/seleccion/convocatorias/${convocatoriaId}/resultados/publicar`, confirmarPendientes ? { confirmar_pendientes: true } : {})
+    .then((res) => res.data.data)

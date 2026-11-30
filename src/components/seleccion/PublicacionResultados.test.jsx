@@ -65,4 +65,20 @@ describe('Publicar resultados', () => {
     expect(screen.getByText(/Publicados el/)).toBeTruthy()
     expect(screen.queryByRole('button', { name: 'Publicar resultados' })).toBeNull()
   })
+
+  it('con cupos agotados pide confirmar los finalistas sin decisión y manda la confirmación', async () => {
+    api.resumenPublicacion.mockResolvedValue(
+      resumen({ requiere_confirmacion: true, motivo_por_cupos: 'No alcanzó cupo.', resumen: { ...resumen().resumen, por_cupos: 2, finalistas_no_seleccionados: 3 } }),
+    )
+    api.publicarResultados.mockResolvedValue({ ya_publicada: false, publicados: 5 })
+    abrir()
+    expect(await screen.findByText(/2 finalistas sin decisión, sin cupos disponibles/)).toBeTruthy()
+    expect(screen.getByText(/«No alcanzó cupo\.»/)).toBeTruthy()
+    const confirmar = screen.getAllByRole('button', { name: 'Publicar resultados' }).at(-1)
+    expect(confirmar.disabled).toBe(true)
+    fireEvent.click(screen.getByRole('checkbox'))
+    expect(confirmar.disabled).toBe(false)
+    fireEvent.click(confirmar)
+    await waitFor(() => expect(api.publicarResultados).toHaveBeenCalledWith(7, true))
+  })
 })

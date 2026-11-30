@@ -11,6 +11,9 @@ const ACCIONES_POR_RUTA = [
 /** Texto de la acción según el destino del aviso; null si no tiene destino (entonces no se presenta como navegable). */
 export function accionDeNotificacion(item) {
   if (!item.url) return null
+  // «Recepción cerrada» a quien no se postuló: los avisos antiguos apuntaban al listado de convocatorias, que no tiene nada que ver con
+  // una convocatoria ya cerrada. Sin acción (los nuevos ya no traen destino).
+  if (item.tipo === 'convocatoria_recepcion_cerrada' && item.url === '/convocatorias') return null
   if (item.tipo === 'citacion') return 'Ver citación'
   if (item.tipo === 'correccion_solicitada') return 'Corregir documentos'
   if (item.tipo === 'resultado_seleccion') return 'Ver resultado'
