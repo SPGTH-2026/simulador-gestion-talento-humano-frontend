@@ -1,80 +1,23 @@
 import { useUsuarios } from './useUsuarios'
-import { SUBROLES, TONOS_ROL, etiquetaRol, etiquetaSubrol } from './constantesUsuarios'
+import { SUBROLES } from './constantesUsuarios'
 import Boton from '../../components/ui/Boton'
 import Paginacion from '../../components/ui/Paginacion'
-import Campo from '../../components/ui/Campo'
-import CampoBusqueda from '../../components/ui/CampoBusqueda'
 import FilasCargandoUsuarios from './FilasCargandoUsuarios'
-import Icono from '../../components/ui/Icono'
+import FiltrosUsuarios from './FiltrosUsuarios'
+import FilaUsuario, { ANCHA } from './FilaUsuario'
 import EstadoVacio from '../../components/ui/EstadoVacio'
-import Etiqueta from '../../components/ui/Etiqueta'
 import { MensajeError, MensajeExito } from '../../components/ui/Mensaje'
 import Tarjeta from '../../components/ui/Tarjeta'
-import { CLASE_FILA, CLASE_CAMPO, CLASE_INPUT, CLASE_LABEL, CLASE_TABLA, CLASE_TBODY, CLASE_TD, CLASE_TH, CLASE_THEAD, CLASE_TITULO_PAGINA } from '../../lib/estilos'
+import { CLASE_INPUT, CLASE_LABEL, CLASE_TABLA, CLASE_TBODY, CLASE_TD, CLASE_TH, CLASE_THEAD, CLASE_TITULO_PAGINA } from '../../lib/estilos'
 
 export default function Usuarios() {
   const ctx = useUsuarios()
-  const { alternarActivo, cargando, editandoId, empezarEdicion, error, errorFichas, errorLista, errores, exito, fichas, filtroFicha, filtroRol, form, guardando, guardar, hayFiltros, limpiarFiltros, meta, pagina, rolesPermitidos, setEditandoId, setFiltroFicha, setFiltroRol, setForm, setIntento, setPagina, setTermino, termino, user, usuarios } = ctx
+  const { alternarActivo, cargando, editandoId, empezarEdicion, error, errorFichas, errorLista, errores, exito, fichas, form, guardando, guardar, meta, pagina, rolesPermitidos, setEditandoId, setForm, setIntento, setPagina, user, usuarios } = ctx
   return (
     <div className="flex flex-col gap-4">
       <h1 className={CLASE_TITULO_PAGINA}>Usuarios y Roles</h1>
 
-      {/* Mismo bloque de filtros que Convocatorias y Evaluación: buscador con lupa en su propia fila y, debajo,
-          los selectores con su etiqueta y «Limpiar filtros» cuando hay alguno activo. */}
-      <div role="search" aria-label="Filtrar usuarios" className="flex flex-col gap-3">
-        <Campo etiqueta="Buscar por nombre o correo">
-          <CampoBusqueda
-            placeholder="Escribe para buscar…"
-            value={termino}
-            onChange={(e) => setTermino(e.target.value)}
-          />
-        </Campo>
-
-        <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end">
-          <Campo etiqueta="Rol" className="sm:w-52 sm:shrink-0">
-            <select
-              value={filtroRol}
-              onChange={(e) => {
-                setFiltroRol(e.target.value)
-                setPagina(1)
-              }}
-              className={CLASE_CAMPO}
-            >
-              <option value="">Todos los roles</option>
-              {rolesPermitidos.map((r) => (
-                <option key={r.valor} value={r.valor}>
-                  {r.etiqueta}
-                </option>
-              ))}
-            </select>
-          </Campo>
-
-          <Campo etiqueta="Ficha" className="sm:w-72 sm:shrink-0">
-            <select
-              value={filtroFicha}
-              onChange={(e) => {
-                setFiltroFicha(e.target.value)
-                setPagina(1)
-              }}
-              className={CLASE_CAMPO}
-            >
-              <option value="">Todas las fichas</option>
-              {fichas.map((f) => (
-                <option key={f.id} value={f.id}>
-                  {f.codigo} · {f.nombre_programa}
-                </option>
-              ))}
-            </select>
-          </Campo>
-
-          {hayFiltros && (
-            <Boton variante="contorno" tamano="flexible" onClick={limpiarFiltros} className="sm:shrink-0">
-              <Icono nombre="cerrar" className="size-5 shrink-0" />
-              Limpiar filtros
-            </Boton>
-          )}
-        </div>
-      </div>
+      <FiltrosUsuarios ctx={ctx} />
 
       {error && <MensajeError>{error}</MensajeError>}
       {errorLista && <MensajeError>{errorLista}</MensajeError>}
@@ -91,15 +34,15 @@ export default function Usuarios() {
       {exito && <MensajeExito>{exito}</MensajeExito>}
 
       <Tarjeta className="@container overflow-x-auto">
-        <table className={`${CLASE_TABLA} min-w-175`}>
+        <table className={CLASE_TABLA}>
           <thead className={CLASE_THEAD}>
             <tr>
               <th className={CLASE_TH}>Usuario</th>
-              <th className={CLASE_TH}>Rol</th>
-              <th className={CLASE_TH}>Subrol</th>
-              <th className={CLASE_TH}>Ficha</th>
-              <th className={CLASE_TH}>Estado</th>
-              <th className={`${CLASE_TH} text-right`}>Acciones</th>
+              <th className={`${ANCHA} ${CLASE_TH}`}>Rol</th>
+              <th className={`${ANCHA} ${CLASE_TH}`}>Subrol</th>
+              <th className={`${ANCHA} ${CLASE_TH}`}>Ficha</th>
+              <th className={`${ANCHA} ${CLASE_TH}`}>Estado</th>
+              <th className={`${CLASE_TH} text-center`}>Acciones</th>
             </tr>
           </thead>
           <tbody className={CLASE_TBODY}>
@@ -229,49 +172,7 @@ export default function Usuarios() {
                       </td>
                     </tr>
                   ) : (
-                    <tr key={u.id} className={CLASE_FILA}>
-                      <td className={CLASE_TD}>
-                        <div className="font-semibold text-slate-800 dark:text-sena-texto">{u.name}</div>
-                        <div className="text-xs text-slate-500 dark:text-sena-texto-suave">{u.email}</div>
-                      </td>
-                      <td className={CLASE_TD}>
-                        <Etiqueta tono={TONOS_ROL[u.role] ?? 'neutral'}>{etiquetaRol(u.role)}</Etiqueta>
-                      </td>
-                      <td className={`${CLASE_TD} capitalize text-slate-700 dark:text-sena-texto`}>
-                        {u.subrole ? etiquetaSubrol(u.subrole) : '—'}
-                      </td>
-                      <td className={`${CLASE_TD} text-slate-700 dark:text-sena-texto`}>
-                        {u.ficha ? `${u.ficha.codigo}` : '—'}
-                      </td>
-                      <td className={CLASE_TD}>
-                        <Etiqueta tono={u.active ? 'exito' : 'peligro'}>
-                          {u.active ? 'Activo' : 'Inactivo'}
-                        </Etiqueta>
-                      </td>
-                      <td className={`${CLASE_TD} text-right`}>
-                        <div className="flex justify-end gap-2">
-                          {/* Nadie cambia su propio rol ni se inhabilita a sí mismo: en su fila no hay acciones. */}
-                          {u.id === user?.id || u.role === 'super_admin' ? (
-                            <span className="py-1.5 text-xs text-slate-500 dark:text-sena-texto-suave">
-                              {u.id === user?.id ? 'Tu cuenta' : 'Cuenta de super admin'}
-                            </span>
-                          ) : (
-                            <>
-                              <Boton variante="contorno" tamano="tactil" onClick={() => empezarEdicion(u)}>
-                                Cambiar rol
-                              </Boton>
-                              <Boton
-                                variante={u.active ? 'peligro' : 'contorno'}
-                                tamano="tactil"
-                                onClick={() => alternarActivo(u)}
-                              >
-                                {u.active ? 'Inhabilitar' : 'Reactivar'}
-                              </Boton>
-                            </>
-                          )}
-                        </div>
-                      </td>
-                    </tr>
+                    <FilaUsuario key={u.id} u={u} user={user} onEditar={empezarEdicion} onAlternar={alternarActivo} />
                   ),
                 )}
           </tbody>

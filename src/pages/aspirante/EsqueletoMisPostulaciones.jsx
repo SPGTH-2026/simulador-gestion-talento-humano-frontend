@@ -10,7 +10,7 @@ const ENCABEZADOS = [
   ['Postulación', 'text-center'],
   ['Estado', 'text-center'],
   ['Estado de la convocatoria', 'text-center'],
-  ['Acciones', 'text-right'],
+  ['Acciones', 'text-center'],
 ]
 
 function FilaTabla() {
@@ -23,7 +23,7 @@ function FilaTabla() {
       <Hueco className="mx-auto h-3 w-24" />
       <Hueco className="mx-auto h-5 w-20 rounded-full" />
       <Hueco className="mx-auto h-5 w-20 rounded-full" />
-      <div className="flex justify-end gap-2">
+      <div className="flex justify-center gap-2">
         <Hueco className="h-11 w-48 rounded-lg" />
         <Hueco className="h-11 w-24 rounded-lg" />
       </div>

@@ -64,7 +64,7 @@ export default function MisPostulaciones() {
                   <th className="p-3 text-center">Postulación</th>
                   <th className="p-3 text-center">Estado</th>
                   <th className="p-3 text-center">Estado de la convocatoria</th>
-                  <th className="p-3 text-right">Acciones</th>
+                  <th className="p-3 text-center">Acciones</th>
                 </tr>
               </thead>
               <tbody>

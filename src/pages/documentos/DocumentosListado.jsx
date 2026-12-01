@@ -141,14 +141,14 @@ export default function DocumentosListado() {
           descripcion="No hay aspirantes con postulaciones en los filtros actuales."
         />
       ) : (
-        <Tarjeta className={`overflow-x-auto ${cargando ? 'opacity-60' : ''}`} aria-busy={cargando}>
-          <table className={`${CLASE_TABLA} min-w-175`}>
+        <Tarjeta className={`@container overflow-x-auto ${cargando ? 'opacity-60' : ''}`} aria-busy={cargando}>
+          <table className={CLASE_TABLA}>
             <thead className={CLASE_THEAD}>
               <tr>
                 <th className={CLASE_TH}>Aspirante</th>
-                <th className={CLASE_TH}>Ficha</th>
-                <th className={`${CLASE_TH} text-center`}>Postulaciones</th>
-                <th className={CLASE_TH}>Última actividad</th>
+                <th className={`hidden @min-[640px]:table-cell ${CLASE_TH}`}>Ficha</th>
+                <th className={`hidden @min-[640px]:table-cell ${CLASE_TH} text-center`}>Postulaciones</th>
+                <th className={`hidden @min-[640px]:table-cell ${CLASE_TH}`}>Última actividad</th>
                 <th className={`${CLASE_TH} text-center`}>Acciones</th>
               </tr>
             </thead>
@@ -157,11 +157,17 @@ export default function DocumentosListado() {
                 <tr key={a.id} className={CLASE_FILA}>
                   <td className={CLASE_TD}>
                     <div className={`font-semibold ${CLASE_TEXTO_FUERTE}`}>{a.name}</div>
-                    <div className={`text-xs ${CLASE_TEXTO_SUAVE}`}>{a.email}</div>
+                    <div className={`break-all text-xs ${CLASE_TEXTO_SUAVE}`}>{a.email}</div>
+                    {/* En angosto, ficha, postulaciones y última actividad van bajo el nombre (sin esas columnas). */}
+                    <div className={`mt-1 text-xs @min-[640px]:hidden ${CLASE_TEXTO_SUAVE}`}>
+                      {a.ficha ? `Ficha ${a.ficha.codigo} · ` : ''}
+                      {a.postulaciones_count} postulación(es)
+                      {a.updated_at ? ` · ${new Date(a.updated_at).toLocaleDateString('es-CO')}` : ''}
+                    </div>
                   </td>
-                  <td className={`${CLASE_TD} ${CLASE_TEXTO_FUERTE}`}>{a.ficha ? a.ficha.codigo : '—'}</td>
-                  <td className={`${CLASE_TD} ${CLASE_TEXTO_FUERTE} text-center`}>{a.postulaciones_count}</td>
-                  <td className={`${CLASE_TD} ${CLASE_TEXTO_SUAVE}`}>
+                  <td className={`hidden @min-[640px]:table-cell ${CLASE_TD} ${CLASE_TEXTO_FUERTE}`}>{a.ficha ? a.ficha.codigo : '—'}</td>
+                  <td className={`hidden @min-[640px]:table-cell ${CLASE_TD} ${CLASE_TEXTO_FUERTE} text-center`}>{a.postulaciones_count}</td>
+                  <td className={`hidden @min-[640px]:table-cell ${CLASE_TD} ${CLASE_TEXTO_SUAVE}`}>
                     {a.updated_at ? new Date(a.updated_at).toLocaleDateString('es-CO') : '—'}
                   </td>
                   <td className={`${CLASE_TD} text-center`}>

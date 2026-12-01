@@ -1,8 +1,10 @@
 import Etiqueta from '../../components/ui/Etiqueta'
 import Tarjeta from '../../components/ui/Tarjeta'
+import useAnchoMenorQue from '../../hooks/useAnchoMenorQue'
 import useDesbordeHorizontal from '../../hooks/useDesbordeHorizontal'
 import { CLASE_FILA, CLASE_TABLA, CLASE_TBODY, CLASE_THEAD, CLASE_TEXTO_SUAVE } from '../../lib/estilos'
 import AccionesFicha from './AccionesFicha'
+import FichaDesplegable from './FichaDesplegable'
 import ResumenInstructores from './ResumenInstructores'
 import TextoExpandible from './TextoExpandible'
 import { INSTRUCTORES_EN_TABLA, TEXTO_SIN_REGISTRO } from './constantesFichas'
@@ -17,11 +19,34 @@ const FONDO_ENCABEZADO_FIJO =
 const CLASE_TH = 'px-2 py-3'
 const CLASE_TD = 'px-2 py-3'
 
-// Tabla de fichas: es la presentación principal en TODOS los anchos. Cada columna tiene su medida útil y no se encoge (los estados y los
+// Por debajo de este ancho la tabla (7 columnas, 210 px solo de acciones) no cabe sin desplazar de lado: se usa la lista desplegable.
+const ANCHO_MINIMO_TABLA = 820
+
+// Tabla de fichas (desde 820 px de ancho; por debajo se usa la lista desplegable). Cada columna tiene su medida útil y no se encoge (los estados y los
 // botones no parten sus palabras); si el contenedor no alcanza, se desplaza SOLO la tabla (nunca la página), con la región
 // enfocable para desplazarla con el teclado y un borde que se desvanece mientras hay más columnas (sin texto de aviso, como las demás tablas). La primera columna queda fija y, en
 // móvil, es angosta (6,5 rem como máximo) para que al llegar al final «Acciones» quepa completa a su lado y no quede tapada.
 export default function TablaFichas({ fichas, acciones }) {
+  // El contenedor es el mismo en las dos presentaciones, para seguir midiendo el ancho al pasar de una a otra.
+  const { ref, angosto } = useAnchoMenorQue(ANCHO_MINIMO_TABLA)
+  return (
+    <div ref={ref}>
+      {angosto ? (
+        <Tarjeta className="overflow-hidden">
+          <ul aria-label="Fichas de formación" className={CLASE_TBODY}>
+            {fichas.map((ficha) => (
+              <FichaDesplegable key={ficha.id} ficha={ficha} acciones={acciones} />
+            ))}
+          </ul>
+        </Tarjeta>
+      ) : (
+        <TablaAncha fichas={fichas} acciones={acciones} />
+      )}
+    </div>
+  )
+}
+
+function TablaAncha({ fichas, acciones }) {
   const { ref, desborda, alFinal, alDesplazar } = useDesbordeHorizontal()
   return (
     <Tarjeta className="relative overflow-hidden">

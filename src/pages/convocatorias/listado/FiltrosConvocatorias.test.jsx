@@ -54,3 +54,35 @@ describe('FiltrosConvocatorias: distribución', () => {
     expect(setValores).toHaveBeenLastCalledWith({ estado: 'publicada', page: '' }, { reemplazar: true })
   })
 })
+
+describe('FiltrosConvocatorias: panel plegable en móvil', () => {
+  it('el botón «Filtros» muestra y oculta el panel, y avisa su estado y la cantidad aplicada', () => {
+    render(<FiltrosConvocatorias ctx={{ ...base, filtroTipo: 'externo' }} />)
+    const boton = screen.getByRole('button', { name: /Filtros/ })
+
+    expect(boton.getAttribute('aria-expanded')).toBe('false')
+    expect(boton.textContent).toContain('1')
+    fireEvent.click(boton)
+    expect(boton.getAttribute('aria-expanded')).toBe('true')
+    expect(document.getElementById(boton.getAttribute('aria-controls'))).toBeTruthy()
+  })
+
+  it('cada filtro aplicado es un chip que lo quita y reinicia la página', () => {
+    const setValores = vi.fn()
+    render(<FiltrosConvocatorias ctx={{ ...base, setValores, filtroEstado: 'publicada', filtroModalidad: 'presencial', orden: 'nombre' }} />)
+    const lista = screen.getByRole('list', { name: 'Filtros aplicados' })
+
+    expect(lista.textContent).toContain('Estado: Publicada')
+    expect(lista.textContent).toContain('Modalidad: Presencial')
+    fireEvent.click(screen.getByRole('button', { name: 'Quitar el filtro Estado: Publicada' }))
+    expect(setValores).toHaveBeenLastCalledWith({ estado: '', page: '' }, { reemplazar: true })
+    fireEvent.click(screen.getByRole('button', { name: 'Quitar el filtro Modalidad: Presencial' }))
+    expect(setValores).toHaveBeenLastCalledWith({ modalidad: '', page: '' }, { reemplazar: true })
+  })
+
+  it('sin filtros aplicados no hay chips ni cantidad', () => {
+    render(<FiltrosConvocatorias ctx={base} />)
+    expect(screen.queryByRole('list', { name: 'Filtros aplicados' })).toBeNull()
+    expect(screen.getByRole('button', { name: /Filtros/ }).textContent).toBe('Filtros')
+  })
+})

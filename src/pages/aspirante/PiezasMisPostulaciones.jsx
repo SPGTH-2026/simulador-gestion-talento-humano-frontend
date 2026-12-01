@@ -108,8 +108,8 @@ export function BloqueAcciones({
   const codigo = postulacion.estado?.codigo
 
   return (
-    <div className="flex flex-col items-end gap-1">
-      <div className="flex flex-nowrap items-center justify-end gap-2 md:grid md:grid-cols-[12rem_6.5rem]">
+    <div className="flex flex-col items-end gap-1 md:items-center">
+      <div className="flex flex-nowrap items-center justify-end gap-2 md:grid md:grid-cols-[12rem_6.5rem] md:justify-center">
         {codigo === 'borrador' && (
           <>
             <Boton

@@ -20,22 +20,22 @@ export default function FilasCargandoUsuarios({ filas = 5 }) {
           </div>
         </div>
       </td>
-      <td className={CLASE_TD}>
+      <td className={`hidden @min-[720px]:table-cell ${CLASE_TD}`}>
         <Hueco className="h-3 w-20" />
       </td>
-      <td className={CLASE_TD}>
+      <td className={`hidden @min-[720px]:table-cell ${CLASE_TD}`}>
         <Hueco className="h-3 w-24" />
       </td>
-      <td className={CLASE_TD}>
+      <td className={`hidden @min-[720px]:table-cell ${CLASE_TD}`}>
         <Hueco className="h-3 w-16" />
       </td>
-      <td className={CLASE_TD}>
+      <td className={`hidden @min-[720px]:table-cell ${CLASE_TD}`}>
         <Hueco className="h-5 w-16 rounded-full" />
       </td>
       <td className={CLASE_TD}>
-        <div className="flex justify-end gap-2">
-          <Hueco className="h-9 w-16 rounded-lg" />
-          <Hueco className="h-9 w-20 rounded-lg" />
+        <div className="flex flex-col gap-2 @min-[720px]:flex-row @min-[720px]:justify-center">
+          <Hueco className="h-11 w-full rounded-lg @min-[720px]:w-24" />
+          <Hueco className="h-11 w-full rounded-lg @min-[720px]:w-28" />
         </div>
       </td>
     </tr>

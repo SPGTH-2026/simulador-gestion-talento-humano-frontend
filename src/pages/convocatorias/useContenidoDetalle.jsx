@@ -16,6 +16,9 @@ import Icono from '../../components/ui/Icono'
 import EsqueletoConvocatoria from '../../components/convocatorias/EsqueletoConvocatoria'
 import { CLASE_TARJETA } from '../../lib/estilos'
 
+// Respuesta definitiva (no existe o no está publicada para este usuario): reintentar no cambia nada, así que no se ofrece.
+const NO_DISPONIBLE = 'Esta convocatoria no está disponible para consulta.'
+
 // Lógica de ContenidoDetalle: estado, efectos y manejadores. Devuelve todo en un objeto (ctx) para la vista.
 export function useContenidoDetalle({ id }) {
   const navigate = useNavigate()
@@ -75,11 +78,11 @@ export function useContenidoDetalle({ id }) {
               if (encontrada) {
                 setNoPublicada(encontrada)
               } else {
-                setError('Esta convocatoria no está disponible para consulta.')
+                setError(NO_DISPONIBLE)
               }
             })
             .catch(() => {
-              if (activo) setError('Esta convocatoria no está disponible para consulta.')
+              if (activo) setError(NO_DISPONIBLE)
             })
             .finally(() => {
               if (activo) setBuscandoResumen(false)
@@ -206,17 +209,19 @@ export function useContenidoDetalle({ id }) {
       <div className="flex flex-col items-start gap-4">
         <MensajeError className="w-full">{error || 'No se encontró la convocatoria.'}</MensajeError>
         <div className="flex flex-wrap items-center gap-2">
-          <Boton
-            variante="contorno"
-            tamano="tactil"
-            onClick={() => {
-              setError('')
-              setCargando(true)
-              setIntento((n) => n + 1)
-            }}
-          >
-            Reintentar
-          </Boton>
+          {error !== NO_DISPONIBLE && (
+            <Boton
+              variante="contorno"
+              tamano="tactil"
+              onClick={() => {
+                setError('')
+                setCargando(true)
+                setIntento((n) => n + 1)
+              }}
+            >
+              Reintentar
+            </Boton>
+          )}
           <Boton variante="fantasma" tamano="tactil" onClick={() => navigate(volverA)}>
             <Icono nombre="flechaIzquierda" className="size-4" />
             Volver

@@ -199,14 +199,14 @@ export default function Almacenamiento() {
                 {fichas.length === 0 ? (
                   <EstadoVacio icono="🔎" titulo="Ninguna ficha coincide" descripcion="Prueba con otro código o nombre de programa." />
                 ) : (
-                  <div className="overflow-x-auto">
+                  <div className="@container overflow-x-auto">
                     <table className={CLASE_TABLA}>
                       <thead className={CLASE_THEAD}>
                         <tr>
                           <th className={CLASE_TH}>Ficha</th>
-                          <th className={CLASE_TH}>Documentos</th>
-                          <th className={CLASE_TH}>Espacio</th>
-                          <th className={`${CLASE_TH} text-right`}>Acciones</th>
+                          <th className={`hidden @min-[560px]:table-cell ${CLASE_TH}`}>Documentos</th>
+                          <th className={`hidden @min-[560px]:table-cell ${CLASE_TH}`}>Espacio</th>
+                          <th className={`${CLASE_TH} text-center`}>Acciones</th>
                         </tr>
                       </thead>
                       <tbody className={CLASE_TBODY}>
@@ -215,9 +215,13 @@ export default function Almacenamiento() {
                             <td className={CLASE_TD}>
                               <div className={`font-semibold ${CLASE_TEXTO_FUERTE}`}>{f.codigo}</div>
                               <div className={`text-xs ${CLASE_TEXTO_SUAVE}`}>{f.nombre_programa}</div>
+                              {/* En angosto, los documentos y el espacio van bajo el nombre (sin esas dos columnas). */}
+                              <div className={`mt-1 text-xs @min-[560px]:hidden ${CLASE_TEXTO_FUERTE}`}>
+                                {f.documentos} documento(s) · {f.almacenamiento.bytes == null ? 'espacio no disponible' : formatearTamano(f.almacenamiento.bytes)}
+                              </div>
                             </td>
-                            <td className={`${CLASE_TD} ${CLASE_TEXTO_FUERTE}`}>{f.documentos}</td>
-                            <td className={CLASE_TD}>
+                            <td className={`hidden @min-[560px]:table-cell ${CLASE_TD} ${CLASE_TEXTO_FUERTE}`}>{f.documentos}</td>
+                            <td className={`hidden @min-[560px]:table-cell ${CLASE_TD}`}>
                               <div className={CLASE_TEXTO_FUERTE}>
                                 {f.almacenamiento.bytes == null ? 'No disponible' : formatearTamano(f.almacenamiento.bytes)}
                               </div>
@@ -225,10 +229,10 @@ export default function Almacenamiento() {
                                 <div className={`text-xs ${CLASE_TEXTO_SUAVE}`}>{f.almacenamiento.objetos} archivo(s)</div>
                               )}
                             </td>
-                            <td className={`${CLASE_TD} text-right`}>
+                            <td className={`${CLASE_TD} text-center`}>
                               <Boton variante="fantasma" tamano="tactil" as={Link} to={`/almacenamiento/fichas/${f.ficha_id}`}>
                                 Ver documentos
-                                <Icono nombre="flechaDerecha" className="size-4" />
+                                <Icono nombre="flechaDerecha" className="hidden size-4 @min-[560px]:block" />
                               </Boton>
                             </td>
                           </tr>
