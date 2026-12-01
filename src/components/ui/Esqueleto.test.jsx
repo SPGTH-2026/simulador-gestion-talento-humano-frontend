@@ -64,8 +64,19 @@ describe('Esqueleto: estructura del contenido final', () => {
     expect(ul.className).toMatch(/overflow-hidden/)
     expect(ul.className).toMatch(/max-h-72/)
     expect(ul.className).toMatch(/min-h-0/)
-    // El pie (texto + dos botones) está fuera de la tarjeta y no se encoge.
-    expect(container.querySelectorAll('.grid-cols-2 > span')).toHaveLength(2)
+    // El pie imita la paginación real: un resumen a la izquierda y «Anterior», números y «Siguiente» como texto (no dos botones grandes).
+    expect(container.querySelector('.grid-cols-2')).toBeNull()
+    expect(container.querySelectorAll('.min-h-11 > span')).toHaveLength(5)
+  })
+
+  it('el aviso de carga de la lista va ARRIBA de las filas, no sobre la paginación', () => {
+    const { container } = render(<EsqueletoLista texto="x" filas={3} tarjeta pie textoPie="Cargando convocatorias…" />)
+    const aviso = [...container.querySelectorAll('p')].find((p) => /Cargando convocatorias/.test(p.textContent))
+    const lista = container.querySelector('ul')
+    expect(aviso).toBeTruthy()
+    // El aviso precede a la lista en el documento (compareDocumentPosition: 4 = la lista lo sigue).
+    expect(aviso.compareDocumentPosition(lista) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(container.querySelectorAll('p')).toHaveLength(1)
   })
 
   it('la tabla puede reservar su pie y el detalle usa la misma rejilla de métricas que el resumen real', () => {

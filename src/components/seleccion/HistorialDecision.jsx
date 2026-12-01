@@ -4,7 +4,7 @@ import { mensajeError } from '../../api/mensajeError'
 import Boton from '../ui/Boton'
 import { MensajeError } from '../ui/Mensaje'
 import Paginacion from '../ui/Paginacion'
-import { EsqueletoLista } from '../ui/Esqueleto'
+import EsqueletoHistorial from './EsqueletoHistorial'
 import { CLASE_LISTA, CLASE_TARJETA_PLANA, CLASE_TEXTO_FUERTE, CLASE_TEXTO_PARTIDO, CLASE_TEXTO_SUAVE } from '../../lib/estilos'
 import { RESULTADO_DECISION, formatoFechaHora } from '../../lib/seleccion'
 
@@ -57,7 +57,7 @@ export default function HistorialDecision({ convocatoriaId, postulacionId, activ
       )}
 
       {cargando && filas.length === 0 && (
-        <EsqueletoLista texto="Cargando historial…" filas={3} avatar={false} />
+        <EsqueletoHistorial />
       )}
 
       {fase === 'listo' && filas.length === 0 && (

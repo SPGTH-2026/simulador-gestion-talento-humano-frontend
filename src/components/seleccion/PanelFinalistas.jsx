@@ -6,7 +6,7 @@ import AvatarIniciales from '../evaluacion/AvatarIniciales'
 import Boton from '../ui/Boton'
 import Icono from '../ui/Icono'
 import { MensajeAviso, MensajeError } from '../ui/Mensaje'
-import { EsqueletoLista } from '../ui/Esqueleto'
+import EsqueletoFinalistas from './EsqueletoFinalistas'
 import Paginacion from '../ui/Paginacion'
 import BarraComparar, { CasillaComparar } from './BarraComparar'
 import {
@@ -84,7 +84,7 @@ export default function PanelFinalistas({ convocatoriaId, activo = true, invalid
   }
   if (!datos) {
     return (
-      <EsqueletoLista texto="Cargando finalistas…" filas={4} />
+      <EsqueletoFinalistas />
     )
   }
 

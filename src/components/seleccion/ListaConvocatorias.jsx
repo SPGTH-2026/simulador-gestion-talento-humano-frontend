@@ -1,7 +1,8 @@
-import { useEffect, useId, useRef, useState } from 'react'
+import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import { listaConvocatoriasSeleccion } from '../../api/seleccion'
 import { mensajeError } from '../../api/mensajeError'
 import Boton from '../ui/Boton'
+import BuscadorConvocatorias from './BuscadorConvocatorias'
 import Campo from '../ui/Campo'
 import Icono from '../ui/Icono'
 import { MensajeError } from '../ui/Mensaje'
@@ -38,25 +39,33 @@ export default function ListaConvocatorias({
   const [pagina, setPagina] = useState(1)
   // 'filtro' es el filtro con el que se pidieron las filas guardadas: si ya no coincide con el actual, esas filas son de
   // otra consulta y no se muestran.
-  const [estado, setEstado] = useState({ fase: 'cargando', filas: [], meta: null, error: '', filtro: filtroEstado })
+  // El buscador por nombre (texto ya con su pausa) es otra parte del filtro: junto con el estado forma la consulta vigente.
+  const [busqueda, setBusqueda] = useState('')
+  const consulta = `${filtroEstado}|${busqueda}`
+  const [estado, setEstado] = useState({ fase: 'cargando', filas: [], meta: null, error: '', filtro: consulta })
   const [intento, setIntento] = useState(0)
   // Solo cuenta en pantallas estrechas: sin convocatoria elegida la lista empieza abierta; con una, plegada.
   const [abierta, setAbierta] = useState(!seleccionadaId)
+  // Estable (el buscador lo usa como dependencia): al buscar se abre la lista, que en móvil puede estar plegada.
+  const alBuscar = useCallback((termino) => {
+    setBusqueda(termino)
+    if (termino) setAbierta(true)
+  }, [])
   const lista = useRef(null)
   const boton = useRef(null)
   // Al cambiar el filtro (también desde la URL: atrás/adelante) se vuelve a la primera página.
-  const [filtroPrevio, setFiltroPrevio] = useState(filtroEstado)
-  if (filtroPrevio !== filtroEstado) {
-    setFiltroPrevio(filtroEstado)
+  const [filtroPrevio, setFiltroPrevio] = useState(consulta)
+  if (filtroPrevio !== consulta) {
+    setFiltroPrevio(consulta)
     setPagina(1)
   }
 
   useEffect(() => {
     let vigente = true
-    listaConvocatoriasSeleccion({ page: pagina, ...(filtroEstado && { estado: filtroEstado }) })
+    listaConvocatoriasSeleccion({ page: pagina, ...(filtroEstado && { estado: filtroEstado }), ...(busqueda && { q: busqueda }) })
       .then((res) => {
         if (!vigente) return
-        setEstado({ fase: 'listo', filas: res.data, meta: res.meta, error: '', filtro: filtroEstado })
+        setEstado({ fase: 'listo', filas: res.data, meta: res.meta, error: '', filtro: consulta })
       })
       .catch((e) => {
         if (vigente) setEstado((previo) => ({ ...previo, fase: 'error', error: mensajeError(e) }))
@@ -64,7 +73,7 @@ export default function ListaConvocatorias({
     return () => {
       vigente = false
     }
-  }, [pagina, intento, filtroEstado])
+  }, [pagina, intento, filtroEstado, busqueda, consulta])
 
   // La convocatoria activa debe quedar a la vista dentro de la lista (al entrar por URL o al cambiar de página).
   useEffect(() => {
@@ -92,7 +101,7 @@ export default function ListaConvocatorias({
 
   const { fase, meta, error } = estado
   // Las filas de otro filtro no se muestran como si fueran el resultado del actual: se espera la respuesta vigente.
-  const filtroVigente = estado.filtro === filtroEstado
+  const filtroVigente = estado.filtro === consulta
   const filas = filtroVigente ? estado.filas : []
   const cargando = fase === 'cargando' || !filtroVigente
   const hayFilas = filas.length > 0
@@ -133,6 +142,9 @@ export default function ListaConvocatorias({
           </select>
         </Campo>
       )}
+
+      {/* Buscador por nombre: siempre visible, igual que el filtro de estado (en móvil la lista puede estar plegada: al buscar se abre). */}
+      <BuscadorConvocatorias className="px-1 @min-[480px]:max-w-72" onBuscar={alBuscar} />
 
       <Campo etiqueta="Convocatoria" className="px-1 @min-[900px]:hidden">
         {({ id }) => (
@@ -188,10 +200,12 @@ export default function ListaConvocatorias({
         {fase === 'listo' && filtroVigente && !hayFilas && (
           <div className="flex flex-col gap-1 px-3 py-4">
             <p className={`text-sm font-semibold ${CLASE_TEXTO_FUERTE}`}>
-              {filtroEstado ? 'Ninguna convocatoria con ese estado' : 'Aún no hay convocatorias'}
+              {busqueda ? 'Ninguna convocatoria coincide con la búsqueda' : filtroEstado ? 'Ninguna convocatoria con ese estado' : 'Aún no hay convocatorias'}
             </p>
             <p className={`text-sm ${CLASE_TEXTO_SUAVE}`}>
-              {filtroEstado
+              {busqueda
+                ? 'Prueba con otro nombre o borra la búsqueda para ver todas las de tus fichas.'
+                : filtroEstado
                 ? 'Elige «Todos los estados» para ver todas las de tus fichas.'
                 : 'Aparecerán cuando haya convocatorias en tus fichas.'}
             </p>

@@ -147,7 +147,7 @@ export default function DocumentosListado() {
               <tr>
                 <th className={CLASE_TH}>Aspirante</th>
                 <th className={CLASE_TH}>Ficha</th>
-                <th className={CLASE_TH}>Postulaciones</th>
+                <th className={`${CLASE_TH} text-center`}>Postulaciones</th>
                 <th className={CLASE_TH}>Última actividad</th>
                 <th className={`${CLASE_TH} text-center`}>Acciones</th>
               </tr>
@@ -160,7 +160,7 @@ export default function DocumentosListado() {
                     <div className={`text-xs ${CLASE_TEXTO_SUAVE}`}>{a.email}</div>
                   </td>
                   <td className={`${CLASE_TD} ${CLASE_TEXTO_FUERTE}`}>{a.ficha ? a.ficha.codigo : '—'}</td>
-                  <td className={`${CLASE_TD} ${CLASE_TEXTO_FUERTE}`}>{a.postulaciones_count}</td>
+                  <td className={`${CLASE_TD} ${CLASE_TEXTO_FUERTE} text-center`}>{a.postulaciones_count}</td>
                   <td className={`${CLASE_TD} ${CLASE_TEXTO_SUAVE}`}>
                     {a.updated_at ? new Date(a.updated_at).toLocaleDateString('es-CO') : '—'}
                   </td>

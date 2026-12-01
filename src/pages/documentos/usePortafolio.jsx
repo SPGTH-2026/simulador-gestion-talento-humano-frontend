@@ -5,7 +5,7 @@ import { mensajeErrorBlob } from '../../api/postulacionesDocumentos'
 import useVisorDocumento from '../../hooks/useVisorDocumento'
 import Mensaje from '../../components/ui/Mensaje'
 import Boton from '../../components/ui/Boton'
-import { EsqueletoDetalle } from '../../components/ui/Esqueleto'
+import EsqueletoPortafolio from './EsqueletoPortafolio'
 
 // Lógica de Portafolio: estado, efectos y manejadores. Devuelve todo en un objeto (ctx) para la vista.
 export function usePortafolio({ userId }) {
@@ -100,7 +100,7 @@ export function usePortafolio({ userId }) {
   const rutaArchivo = (suffix) => `/revision/postulaciones/${postulacionSel.id}/${suffix}`
 
   if (cargando && !portafolio) {
-    return <EsqueletoDetalle texto="Cargando portafolio…" bloques={3} />
+    return <EsqueletoPortafolio />
   }
 
   if (error && !portafolio) {

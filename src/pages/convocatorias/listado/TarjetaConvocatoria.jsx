@@ -13,6 +13,8 @@ export default function TarjetaConvocatoria({ c, ctx }) {
   // "Cierra en N días" solo cuando faltan 3 días o menos (se calcula
   // con las fechas de la convocatoria, sin zona horaria ambigua).
   const cierraPronto = textoCierraPronto(c.fecha_cierre)
+  // Sin identificador (código o ficha) no hay nada a la izquierda de los estados: no se deja un hueco, empiezan en el borde izquierdo.
+  const conIdentificador = gestionaEstricto || (fichas.length > 1 && Boolean(c.ficha?.codigo))
 
   return (
     <article
@@ -23,24 +25,26 @@ export default function TarjetaConvocatoria({ c, ctx }) {
           identificador (dato de gestión) y sí el estado de la
           ventana: si puede postularse ahora, si aún no abre o si
           ya cerró. */}
-      <div className="flex items-start justify-between gap-3">
-        <span className="min-w-0 truncate pt-0.5 font-mono text-xs font-medium tracking-wide text-slate-600 dark:text-sena-texto-suave">
-          {gestionaEstricto ? c.codigo : null}
-          {/* La ficha va como texto plano junto al código, y solo cuando el usuario tiene más de una en su
-              alcance (la lista de fichas es el alcance completo, no el resultado filtrado: al filtrar por una
-              sola sigue visible) y la API la entrega (solo Instructor y Superadministrador). */}
-          {fichas.length > 1 && c.ficha?.codigo && (
-            <>
-              {gestionaEstricto ? ' ' : null}
-              <span
-                title={`Ficha ${c.ficha.codigo}${c.ficha.nombre_programa ? ` · ${c.ficha.nombre_programa}` : ''}`}
-                className={gestionaEstricto ? 'ml-3 uppercase' : 'uppercase'}
-              >
-                Ficha {c.ficha.codigo}
-              </span>
-            </>
-          )}
-        </span>
+      <div className={`flex items-start gap-3 ${conIdentificador ? 'justify-between' : 'justify-start'}`}>
+        {conIdentificador && (
+          <span className="min-w-0 truncate pt-0.5 font-mono text-xs font-medium tracking-wide text-slate-600 dark:text-sena-texto-suave">
+            {gestionaEstricto ? c.codigo : null}
+            {/* La ficha va como texto plano junto al código, y solo cuando el usuario tiene más de una en su
+                alcance (la lista de fichas es el alcance completo, no el resultado filtrado: al filtrar por una
+                sola sigue visible) y la API la entrega (solo Instructor y Superadministrador). */}
+            {fichas.length > 1 && c.ficha?.codigo && (
+              <>
+                {gestionaEstricto ? ' ' : null}
+                <span
+                  title={`Ficha ${c.ficha.codigo}${c.ficha.nombre_programa ? ` · ${c.ficha.nombre_programa}` : ''}`}
+                  className={gestionaEstricto ? 'ml-3 uppercase' : 'uppercase'}
+                >
+                  Ficha {c.ficha.codigo}
+                </span>
+              </>
+            )}
+          </span>
+        )}
         <div className="flex shrink-0 flex-wrap items-center justify-end gap-1.5">
           {esAspirante && <EtiquetaVentana convocatoria={c} />}
           {(gestionaEstricto || c.estado?.codigo !== 'cerrada') && (

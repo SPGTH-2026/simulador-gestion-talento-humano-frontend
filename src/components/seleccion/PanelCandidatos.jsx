@@ -142,8 +142,8 @@ export default function PanelCandidatos({ convocatoriaId, activo = true }) {
           filas={5}
           encabezados={[
             { texto: 'Aspirante' },
-            { texto: 'Estado documental', clase: 'hidden @min-[720px]:block' },
-            { texto: 'Cumplimiento', clase: 'hidden text-right @min-[720px]:block' },
+            { texto: 'Estado documental', clase: 'hidden text-center @min-[720px]:block' },
+            { texto: 'Cumplimiento', clase: 'hidden text-center @min-[720px]:block' },
             { texto: 'Acciones', clase: 'text-center' },
           ]}
           plantilla="grid-cols-[minmax(0,1fr)_9rem] @min-[720px]:grid-cols-[minmax(0,1fr)_10rem_7rem_9rem]"
@@ -176,8 +176,8 @@ export default function PanelCandidatos({ convocatoriaId, activo = true }) {
             <thead className={CLASE_THEAD}>
               <tr>
                 <th scope="col" className={CLASE_TH}>Aspirante</th>
-                <th scope="col" className={ANCHA_TH}>Estado documental</th>
-                <th scope="col" className={`${ANCHA_TH} text-right`}>Cumplimiento</th>
+                <th scope="col" className={`${ANCHA_TH} text-center`}>Estado documental</th>
+                <th scope="col" className={`${ANCHA_TH} text-center`}>Cumplimiento</th>
                 <th scope="col" className={`${CLASE_TH} text-center`}>Acciones</th>
               </tr>
             </thead>
@@ -215,10 +215,10 @@ export default function PanelCandidatos({ convocatoriaId, activo = true }) {
                       </div>
                     </div>
                   </td>
-                  <td className={ANCHA_TD}>
+                  <td className={`${ANCHA_TD} text-center`}>
                     <EtiquetaEstadoDocumental codigo={c.estado_documental} />
                   </td>
-                  <td className={`${ANCHA_TD} text-right`}>
+                  <td className={`${ANCHA_TD} text-center`}>
                     <Cumplimiento valor={c.cumplimiento} />
                   </td>
                   <td className={`${CLASE_TD} text-center`}>

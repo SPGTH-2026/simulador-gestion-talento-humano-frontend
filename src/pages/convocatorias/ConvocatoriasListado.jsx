@@ -1,7 +1,7 @@
 import { useListadoConvocatorias } from './listado/useListadoConvocatorias'
 import FiltrosConvocatorias from './listado/FiltrosConvocatorias'
 import TarjetaConvocatoria from './listado/TarjetaConvocatoria'
-import { EsqueletoTarjetas } from '../../components/ui/Esqueleto'
+import EsqueletoConvocatorias from './listado/EsqueletoConvocatorias'
 import { ICONO_BOTON } from './listado/constantesListado'
 import Boton from '../../components/ui/Boton'
 import Icono from '../../components/ui/Icono'
@@ -82,7 +82,7 @@ export default function ConvocatoriasListado() {
         )}
 
         {/* Carga inicial: esqueleto compartido (la animación se apaga con movimiento reducido). */}
-        {verEsqueleto && <EsqueletoTarjetas n={3} />}
+        {verEsqueleto && <EsqueletoConvocatorias conGestion={gestiona} conIdentificador={ctx.gestionaEstricto || ctx.fichas.length > 1} />}
 
         {verVacio && (
           <Tarjeta className="p-10 text-center" role="status">

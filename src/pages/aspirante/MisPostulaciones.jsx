@@ -3,7 +3,7 @@ import { MensajeExito } from '../../components/ui/Mensaje'
 import { Link } from 'react-router-dom'
 import EtiquetaVentana from '../../components/convocatorias/EtiquetaVentana'
 import Paginacion from '../../components/ui/Paginacion'
-import { EsqueletoTabla, EsqueletoTarjetas } from '../../components/ui/Esqueleto'
+import EsqueletoMisPostulaciones from './EsqueletoMisPostulaciones'
 import { formatearFechaHora } from '../../lib/ventanaPostulacion'
 import { CLASE_META_DT, CLASE_TARJETA, CLASE_TITULO_PAGINA } from '../../lib/estilos'
 import BloqueCitaciones from './BloqueCitaciones'
@@ -38,11 +38,8 @@ export default function MisPostulaciones() {
       )}
 
       {cargando ? (
-        <>
-          {/* Como la pantalla real: tarjetas en móvil y tabla desde md. */}
-          <EsqueletoTarjetas texto="Cargando postulaciones…" n={3} unaColumna className="md:hidden" />
-          <EsqueletoTabla texto="Cargando postulaciones…" filas={4} columnas={4} className="hidden md:block" />
-        </>
+        // Como la pantalla real: tarjetas en móvil y la tabla de 5 columnas desde md.
+        <EsqueletoMisPostulaciones />
       ) : postulaciones.length === 0 ? (
         // Sin postulaciones: mensaje claro con enlace al listado.
         <div className={`${CLASE_TARJETA} flex flex-col items-center gap-3 p-8 text-center`}>

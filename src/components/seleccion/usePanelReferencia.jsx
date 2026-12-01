@@ -3,7 +3,7 @@ import { designarReferencia, obtenerReferencia } from '../../api/seleccion'
 import { erroresDeCampo, mensajeError } from '../../api/mensajeError'
 import Boton from '../ui/Boton'
 import { MensajeError } from '../ui/Mensaje'
-import { EsqueletoDetalle } from '../ui/Esqueleto'
+import EsqueletoReferencia from './EsqueletoReferencia'
 import { estadoDocumental, traducirError, traducirErrores } from '../../lib/seleccion'
 
 // Lógica de PanelReferencia: estado, efectos y manejadores. Devuelve todo en un objeto (ctx) para la vista.
@@ -63,9 +63,7 @@ export function usePanelReferencia({ convocatoriaId, postulacionId, activo, onCa
     )
   }
   if (!datos) {
-    return (
-      <EsqueletoDetalle texto="Cargando evaluaciones…" bloques={2} />
-    )
+    return <EsqueletoReferencia />
   }
 
   const { evaluaciones, referencia } = datos

@@ -3,7 +3,7 @@ import { obtenerConfiguracion, guardarConfiguracion } from '../../api/seleccion'
 import { erroresDeCampo, mensajeError } from '../../api/mensajeError'
 import Boton from '../ui/Boton'
 import { MensajeError } from '../ui/Mensaje'
-import { EsqueletoDetalle } from '../ui/Esqueleto'
+import EsqueletoConfiguracion from './EsqueletoConfiguracion'
 import { CLASE_TEXTO_SUAVE } from '../../lib/estilos'
 import { opcionPorId } from '../../lib/seleccion'
 
@@ -76,9 +76,7 @@ export function usePanelConfiguracion({ convocatoriaId, activo, puedeDecidir, on
     )
   }
   if (config == null) {
-    return (
-      <EsqueletoDetalle texto="Cargando configuración…" bloques={2} />
-    )
+    return <EsqueletoConfiguracion />
   }
 
   const opcion = opcionPorId(borrador.opcion)

@@ -62,15 +62,21 @@ function LineaTotal({ textoPie }) {
   return <Hueco className="h-4 w-44" />
 }
 
-// Pie de paginación: «Página N de M» y los dos botones, con la misma altura que el pie real. Se reserva en la carga inicial para que
-// la lista no salte al llegar los datos.
-function PiePaginacion({ textoPie, className = '' }) {
+// Pie de paginación con la forma de la paginación real (ver Paginacion.jsx): el resumen «Página x de y · n elementos» a la izquierda y, a la
+// derecha, «Anterior», unos números y «Siguiente» como enlaces de texto, no dos botones. En un contenedor estrecho el resumen va arriba y la
+// navegación debajo. Se reserva en la carga inicial para que la lista no salte al llegar los datos.
+function PiePaginacion({ className = '' }) {
   return (
-    <div className={`flex flex-col gap-2 px-3 ${className}`.trim()}>
-      <LineaTotal textoPie={textoPie} />
-      <div className="grid grid-cols-2 gap-2">
-        <Hueco className="h-11 rounded-lg" />
-        <Hueco className="h-11 rounded-lg" />
+    <div className={`@container ${className}`.trim()}>
+      <div className="flex flex-col gap-1 @min-[640px]:flex-row @min-[640px]:items-center @min-[640px]:justify-between">
+        <Hueco className="h-4 w-44" />
+        <div className="flex min-h-11 items-center gap-1">
+          <Hueco className="h-4 w-20" />
+          <Hueco className="h-4 w-6" />
+          <Hueco className="h-4 w-6" />
+          <Hueco className="h-4 w-6" />
+          <Hueco className="h-4 w-20" />
+        </div>
       </div>
     </div>
   )
@@ -78,13 +84,19 @@ function PiePaginacion({ textoPie, className = '' }) {
 
 // Lista de filas (convocatorias, aspirantes, documentos…).
 //  - tarjeta: las filas van dentro de la tarjeta plana de las listas reales (p-1, filas de dos líneas).
-//  - pie: reserva el pie de paginación (ver PiePaginacion).
+//  - pie: reserva el pie de paginación (ver PiePaginacion). Con 'textoPie' («Cargando convocatorias…») ese aviso va ARRIBA de las filas, con su
+//    rueda, que es donde se mira cuando se espera una lista; abajo queda solo la forma de la paginación.
 // La cantidad de filas es una estimación de lo visible, no el total real. Cuando la lista vive en un área de alto limitado
 // (flex con min-h-0), la tarjeta se recorta (overflow-hidden) en vez de crecer: no genera scroll ni empuja el pie.
 export function EsqueletoLista({ texto, filas = 5, avatar = true, tarjeta = false, pie = false, textoPie, className = '', listaClassName = '' }) {
   return (
     <CargaInicial texto={texto} rellenar={tarjeta} className={tarjeta ? `flex min-h-0 flex-1 flex-col ${className}`.trim() : className}>
       <div className={tarjeta ? 'flex min-h-0 flex-1 flex-col gap-2' : ''}>
+        {pie && textoPie && (
+          <div className="shrink-0 px-3">
+            <LineaTotal textoPie={textoPie} />
+          </div>
+        )}
         <ul
           className={
             tarjeta
@@ -105,7 +117,7 @@ export function EsqueletoLista({ texto, filas = 5, avatar = true, tarjeta = fals
             </li>
           ))}
         </ul>
-        {pie && <PiePaginacion textoPie={textoPie} className="shrink-0" />}
+        {pie && <PiePaginacion className="shrink-0 px-3" />}
       </div>
     </CargaInicial>
   )

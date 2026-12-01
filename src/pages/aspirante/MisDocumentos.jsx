@@ -5,7 +5,7 @@ import EtiquetaPostulacion from '../../components/convocatorias/EtiquetaPostulac
 import { CLASE_CAJA_SUAVE, CLASE_TARJETA, CLASE_TITULO_PAGINA } from '../../lib/estilos'
 import { Link } from 'react-router-dom'
 import Boton from '../../components/ui/Boton'
-import { EsqueletoTarjetas } from '../../components/ui/Esqueleto'
+import EsqueletoMisDocumentos from './EsqueletoMisDocumentos'
 
 export default function MisDocumentos() {
   const [postulaciones, setPostulaciones] = useState([])
@@ -42,7 +42,7 @@ export default function MisDocumentos() {
         </p>
       </header>
 
-      {cargando && <EsqueletoTarjetas texto="Cargando tus postulaciones…" n={3} unaColumna />}
+      {cargando && <EsqueletoMisDocumentos />}
 
       {!cargando && error && (
         <div className="flex flex-col items-center justify-center gap-4 py-12">

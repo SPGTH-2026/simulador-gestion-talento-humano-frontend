@@ -1,6 +1,6 @@
 import { isValidElement } from 'react'
 import { usePortafolio } from './usePortafolio'
-import { EsqueletoDetalle } from '../../components/ui/Esqueleto'
+import EsqueletoPortafolio from './EsqueletoPortafolio'
 import { Link } from 'react-router-dom'
 import { descargarDocumentoRevision, descargarCertificadoRevision } from '../../api/portafolios'
 import Mensaje, { MensajeAviso } from '../../components/ui/Mensaje'
@@ -39,7 +39,7 @@ export default function Portafolio({ userId }) {
   const ctx = usePortafolio({ userId })
   // Mientras carga o si falla, el hook devuelve la propia pantalla (un elemento de React) o null, no el contexto.
   // Con los datos en carga, «Volver al listado» (que no depende de la API) se ve y el esqueleto sustituye solo el contenido.
-  if (isValidElement(ctx) && ctx.type === EsqueletoDetalle) {
+  if (isValidElement(ctx) && ctx.type === EsqueletoPortafolio) {
     return (
       <div className="flex flex-col gap-5">
         <Volver to="/documentos">Volver al listado</Volver>
