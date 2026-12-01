@@ -7,6 +7,12 @@ const CSRF_URL = import.meta.env.VITE_CSRF_URL ?? '/sanctum/csrf-cookie'
 
 const MUTADORES = new Set(['post', 'put', 'patch', 'delete'])
 
+// Tiempos máximos de espera. Con el backend en un plan gratuito que se duerme por inactividad, la primera petición tras un rato puede tardar
+// cerca de un minuto en despertarlo: la de la cookie CSRF, que es la primera de cualquier acción de escritura, espera lo mismo que el resto
+// (antes esperaba 15 s y fallaba aunque el servidor despertara después). Solo cambia cuánto se espera; no la cookie ni la sesión.
+export const TIEMPO_ESPERA_MS = 60000
+export const TIEMPO_ESPERA_CSRF_MS = 60000
+
 function leerCookie(nombre) {
   // Los navegadores serializan los pares separados por ';' o por '; ', y el
   // valor puede venir URL-encoded. Nos quedamos con el primero que coincida.
@@ -26,7 +32,7 @@ const csrf = axios.create({
   baseURL: CSRF_URL,
   withCredentials: true,
   headers: { Accept: 'application/json' },
-  timeout: 15000,
+  timeout: TIEMPO_ESPERA_CSRF_MS,
 })
 
 let pendienteCookie = null
@@ -51,7 +57,7 @@ const client = axios.create({
   withCredentials: true,
   headers: { Accept: 'application/json' },
   // Sin tiempo máximo, un backend caído dejaba los botones bloqueados para siempre. 60 s cubre la subida de un PDF de 3 MB.
-  timeout: 60000,
+  timeout: TIEMPO_ESPERA_MS,
   // El header CSRF lo pone el interceptor de abajo, no axios. Así no dependemos
   // de si la versión instalada lo manda (y con qué formato) y controlamos el
   // decodeURIComponent, que Laravel exige sí o sí.

@@ -24,6 +24,10 @@ export function mensajeError(error) {
   // Sin respuesta: el backend está apagado, o no hay red, o el navegador
   // bloqueó la petición. Nunca se confunde con "sesión perdida".
   if (!error.response) {
+    // Pasó el tiempo máximo sin respuesta: lo más probable es que el servidor estuviera dormido y esté despertando.
+    if (error.code === 'ECONNABORTED' || error.code === 'ETIMEDOUT') {
+      return 'El servidor tardó en responder y puede estar despertando. Inténtalo de nuevo en un momento.'
+    }
     return 'No pudimos conectarnos. Inténtalo de nuevo en un momento.'
   }
 
