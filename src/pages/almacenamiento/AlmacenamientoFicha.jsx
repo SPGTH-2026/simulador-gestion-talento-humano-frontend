@@ -42,7 +42,7 @@ export default function AlmacenamientoFicha() {
   const { fichaId } = useParams()
   const a = useAlmacenamientoFicha(fichaId)
   const { can } = useAuth()
-  // El aprendiz general solo ve (almacenamiento:ver); borrar exige almacenamiento:gestionar.
+  // Con solo almacenamiento:ver se mira sin borrar; borrar exige almacenamiento:gestionar.
   const puedeBorrar = can('almacenamiento:gestionar')
   const marcados = a.seleccion.size
   const grupos = agruparPorAspirante(a.documentos)

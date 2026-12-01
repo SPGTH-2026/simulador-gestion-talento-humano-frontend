@@ -102,6 +102,9 @@ describe('contenido de las páginas informativas', () => {
     expect(texto).toMatch(/pueden borrar también los obligatorios/)
     expect(texto).toMatch(/Esa pantalla no muestra tus datos de contacto ni los de tu representante/)
     expect(texto).toMatch(/El uso de la base de datos solo lo ve el super administrador/)
+    // El aprendiz general no tiene acceso a Almacenamiento.
+    expect(texto).toMatch(/Solo lo usan el super administrador, que lo ve de todas las fichas, y los instructores/)
+    expect(texto).not.toMatch(/aprendices con subrol general lo ven/)
   })
 
   it('Cookies: duración, eliminación, consecuencias de bloquear y qué está comprobado frente a la configuración de producción', async () => {
