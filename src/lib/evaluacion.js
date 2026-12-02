@@ -137,6 +137,44 @@ export function calcularPuntaje({ aplicables, respuestas = {}, itemMarcas = {}, 
   }
 }
 
+// ── Evaluación compartida ─────────────────────────────────────────────────────────────────────────────────────────────
+// Cada aspirante tiene una sola evaluación y varias personas pueden tenerla abierta. Lo que el servidor guarda («remoto») se
+// mezcla con lo que la persona tiene en pantalla («local») tomando como punto de partida lo último que esa pantalla recibió
+// («base»): lo que la persona cambió y aún no guardó se conserva; lo demás se actualiza con lo que guardó el otro.
+
+// Separa el perfil guardado en lo que usa la pantalla: respuestas de documentos, marcas de habilidades y marcas de ítems. Una
+// marca «Cumple» de un documento que hoy no tiene archivo no es válida (el servidor la rechazaría) y se descarta.
+export function dividirPerfil(perfil = {}, documentos = []) {
+  const respuestas = { ...perfil }
+  for (const k of Object.keys(respuestas)) if (/^(req-|reqdoc-|skill-|docitem-)/.test(k)) delete respuestas[k]
+  for (const d of documentos) {
+    if (d.obligatorio && d.estado === 'pendiente' && respuestas[d.id] === true) delete respuestas[d.id]
+  }
+  return {
+    respuestas,
+    skillMarcas: Object.fromEntries(Object.entries(perfil).filter(([k]) => k.startsWith('skill-'))),
+    itemMarcas: Object.fromEntries(Object.entries(perfil).filter(([k]) => k.startsWith('docitem-'))),
+  }
+}
+
+// Une las tres partes en un solo perfil plano (lo contrario de dividirPerfil).
+export const unirPerfil = ({ respuestas = {}, skillMarcas = {}, itemMarcas = {} }) => ({ ...respuestas, ...skillMarcas, ...itemMarcas })
+
+// Mezcla tres versiones de un objeto plano de marcas: por cada clave, si la persona la cambió respecto a la base se queda con lo
+// suyo (incluido borrarla); si no, toma lo que llegó del servidor.
+export function mezclarMarcas(base = {}, local = {}, remoto = {}) {
+  const resultado = {}
+  for (const clave of new Set([...Object.keys(base), ...Object.keys(local), ...Object.keys(remoto)])) {
+    const cambioLocal = local[clave] !== base[clave]
+    const valor = cambioLocal ? local[clave] : remoto[clave]
+    if (valor !== undefined) resultado[clave] = valor
+  }
+  return resultado
+}
+
+// Mezcla un texto (las observaciones) con la misma regla: si la persona lo cambió, manda lo suyo.
+export const mezclarTexto = (base, local, remoto) => (local !== base ? local : remoto)
+
 // Cuántas cosas faltan por calificar antes de poder finalizar: ítems de checklist, documentos sin checklist y habilidades
 // declaradas. Los documentos que el aspirante no cargó no cuentan aquí: se tratan aparte (no se puede finalizar con ellos).
 export function contarPendientes({ aplicables, respuestas = {}, itemMarcas = {}, habilidades = [], skillMarcas = {} }) {

@@ -8,6 +8,7 @@ import {
   EtiquetaEvaluacion,
 } from '../../components/evaluacion/PresentacionEvaluacion'
 import DatosAspirante from '../../components/evaluacion/DatosAspirante'
+import AvisoColaboracion from '../../components/evaluacion/AvisoColaboracion'
 import PanelCalificarDocumento from '../../components/evaluacion/PanelCalificarDocumento'
 import RequisitoEvaluacion from '../../components/evaluacion/RequisitoEvaluacion'
 import RespuestaSiNo from '../../components/evaluacion/RespuestaSiNo'
@@ -32,8 +33,8 @@ export default function EvaluacionEvaluar() {
   // Mientras carga, sin postulación o sin datos, el hook devuelve la propia pantalla (un elemento de React) y no el contexto.
   if (isValidElement(ctx)) return ctx
   const {
-    abrirDocumento, actualizados, ampliado, aplicables, aspirante, algunNoCumple, botonBorrador, botonCorregir, botonFinalizar,
-    bloqueoFinalizar, bloqueoPorNoCumple, cerrarDocumento, convocatoria, correccion, cumplidos, cumplimiento, datosAspirante,
+    abrirDocumento, actualizados, ampliado, aplicables, aspirante, avisoCambio, algunNoCumple, botonBorrador, botonCorregir, botonFinalizar,
+    bloqueoFinalizar, bloqueoPorNoCumple, cerrarDocumento, colaboracion, convocatoria, correccion, cumplidos, cumplimiento, datosAspirante,
     documentoActivo, enCorreccion, error, evaluacion, excluidos, faltaObservacion, faltantes, finalizar, guardando, guardar,
     habilidades, itemMarcas, marcarDocumento, noCumple, observaciones, pendientes, postulacionId, puedePedirCorreccion,
     puntos, respuestas, rutaDocumento, setAmpliado, setDato, setItemMarca, setObservaciones, setSkillMarca,
@@ -92,6 +93,8 @@ export default function EvaluacionEvaluar() {
           )}
         </div>
       </header>
+
+      <AvisoColaboracion presentes={colaboracion.presentes} cambioReciente={avisoCambio} />
 
       {fechaEvaluacionPasada(convocatoria.fecha_evaluacion) && evaluacion?.estado !== 'finalizada' && (
         <Mensaje tipo="info">

@@ -7,6 +7,7 @@ import { mensajeError } from '../../api/mensajeError'
 import { IconoFlechaIzquierda } from '../../components/convocatorias/Iconos'
 import Boton from '../../components/ui/Boton'
 import EsqueletoEvaluacion from './EsqueletoEvaluacion'
+import { useColaboracionEvaluacion } from './useColaboracionEvaluacion'
 import { MensajeError } from '../../components/ui/Mensaje'
 import { useConfirmacion } from '../../hooks/useConfirmacion'
 import useVisorDocumento from '../../hooks/useVisorDocumento'
@@ -16,9 +17,16 @@ import {
   calcularPuntaje,
   contarPendientes,
   formatearPorcentaje,
+  dividirPerfil,
   hayNoCumple,
+  mezclarMarcas,
+  mezclarTexto,
   resultadoDocumento,
+  unirPerfil,
 } from '../../lib/evaluacion'
+
+// Cuánto se muestra el aviso de «se cargaron cambios de otra persona».
+const AVISO_CAMBIO_MS = 8000
 
 // Lógica de EvaluacionEvaluar: estado, efectos y manejadores. Devuelve todo en un objeto (ctx) para la vista.
 export function useEvaluacionEvaluar() {
@@ -48,6 +56,57 @@ export function useEvaluacionEvaluar() {
   const botonCorregir = useRef(null)
   const botonFinalizar = useRef(null)
 
+  // Cada aspirante tiene UNA evaluación compartida. `base` es lo último que esta pantalla recibió del servidor: sirve para saber qué
+  // cambió la persona (y no se pierde al llegar lo que guardó otra) y qué cambió la otra. `actual` evita leer estado viejo desde
+  // la consulta periódica.
+  const base = useRef({ perfil: {}, observaciones: '' })
+  const actual = useRef({})
+  const [avisoCambio, setAvisoCambio] = useState(false)
+  useEffect(() => {
+    actual.current = { respuestas, skillMarcas, itemMarcas, observaciones, documentos }
+  })
+  useEffect(() => {
+    if (!avisoCambio) return undefined
+    const t = setTimeout(() => setAvisoCambio(false), AVISO_CAMBIO_MS)
+    return () => clearTimeout(t)
+  }, [avisoCambio])
+
+  // Pone en pantalla la evaluación que llegó del servidor. Con `mezclar`, lo que la persona cambió y no ha guardado se conserva
+  // y lo demás se actualiza con lo que guardó la otra; sin `mezclar` (carga inicial o tras guardar) se toma tal cual.
+  const aplicarEvaluacion = (datoRemoto, docs, { mezclar }) => {
+    const remota = datoRemoto.evaluacion
+    const perfilRemoto = unirPerfil(dividirPerfil(remota?.perfil ?? {}, docs))
+    const observacionesRemotas = remota?.observaciones ?? ''
+    let perfil = perfilRemoto
+    let textos = observacionesRemotas
+    if (mezclar) {
+      const { respuestas: r, skillMarcas: s, itemMarcas: i, observaciones: o } = actual.current
+      perfil = mezclarMarcas(base.current.perfil, unirPerfil({ respuestas: r, skillMarcas: s, itemMarcas: i }), perfilRemoto)
+      textos = mezclarTexto(base.current.observaciones, o, observacionesRemotas)
+    }
+    const partes = dividirPerfil(perfil, docs)
+    setRespuestas(partes.respuestas)
+    setSkillMarcas(partes.skillMarcas)
+    setItemMarcas(partes.itemMarcas)
+    setObservaciones(textos)
+    base.current = { perfil: perfilRemoto, observaciones: observacionesRemotas }
+    setDato(datoRemoto)
+  }
+
+  // La consulta periódica vio que otra persona guardó: se carga la evaluación y se mezcla con lo que hay en pantalla.
+  const sincronizar = async () => {
+    const { data: remoto } = await obtenerEvaluacion(postulacionId)
+    aplicarEvaluacion(remoto, actual.current.documentos ?? [], { mezclar: true })
+    setAvisoCambio(true)
+  }
+
+  // Quién más tiene abierta esta evaluación (se actualiza solo, sin recargar) y, si otra persona guarda, sus cambios llegan aquí.
+  const colaboracion = useColaboracionEvaluacion(postulacionId, {
+    revision: dato?.evaluacion?.revision ?? null,
+    alCambiarRevision: sincronizar,
+    pausado: guardando,
+  })
+
   // Solo los documentos OBLIGATORIOS y APLICABLES pesan en el cumplimiento. Es
   // la misma regla del backend: un documento opcional no resta y uno que "no
   // aplica" (la libreta militar de una mujer) se excluye. Los demás se listan
@@ -71,26 +130,12 @@ export function useEvaluacionEvaluar() {
     ])
       .then(([ev, docs, personales]) => {
         if (!vivo) return
-        setDato(ev.data)
         setDocumentos(docs.data ?? [])
         setDatosAspirante(personales)
-
-        if (ev.data.evaluacion) {
-          setObservaciones(ev.data.evaluacion.observaciones ?? '')
-          // Una evaluación anterior pudo dejar «Cumple» en un documento que hoy no tiene archivo: ese valor es inválido
-          // para el servidor y no se reenvía. No se reemplaza por «No cumple»: queda sin responder y lo decide el evaluador.
-          const perfil = { ...(ev.data.evaluacion.perfil ?? {}) }
-          // Las marcas de habilidades y de ítems tienen su propio estado: no se mezclan con las de documentos.
-          for (const k of Object.keys(perfil)) if (/^(req-|reqdoc-|skill-|docitem-)/.test(k)) delete perfil[k]
-          for (const d of docs.data ?? []) {
-            if (d.obligatorio && d.estado === 'pendiente' && perfil[d.id] === true) delete perfil[d.id]
-          }
-          setRespuestas(perfil)
-          setSkillMarcas(Object.fromEntries(Object.entries(ev.data.evaluacion.perfil ?? {}).filter(([k]) => k.startsWith('skill-'))))
-          setItemMarcas(Object.fromEntries(Object.entries(ev.data.evaluacion.perfil ?? {}).filter(([k]) => k.startsWith('docitem-'))))
-        }
-        // Sin evaluación previa no se preselecciona nada: el evaluador decide
-        // Cumple / No cumple en cada requisito.
+        // Una evaluación anterior pudo dejar «Cumple» en un documento que hoy no tiene archivo: ese valor es inválido para el
+        // servidor y no se reenvía (dividirPerfil lo descarta). Queda sin responder y lo decide el evaluador. Sin evaluación
+        // previa no se preselecciona nada.
+        aplicarEvaluacion(ev.data, docs.data ?? [], { mezclar: false })
 
         setError('')
       })
@@ -191,10 +236,25 @@ export function useEvaluacionEvaluar() {
         criterios: [{ criterio: 'Evaluación', puntaje: cumplimiento, ponderacion: 1 }],
         perfil,
         cumplimiento,
+        // La revisión que esta pantalla tenía: si otra persona guardó en medio, el servidor no la pisa y responde 409.
+        revision: dato?.evaluacion?.revision ?? 0,
       })
       setDato(res.data)
       guardada = res.data.evaluacion
+      // Lo guardado es ahora lo último que el servidor tiene: a partir de aquí se compara contra esto.
+      base.current = {
+        perfil: unirPerfil(dividirPerfil(guardada?.perfil ?? {}, documentos)),
+        observaciones: guardada?.observaciones ?? '',
+      }
     } catch (err) {
+      if (err?.response?.status === 409) {
+        // Otra persona guardó mientras se editaba: se cargan sus cambios, se conservan los de esta persona y se guarda de nuevo.
+        try {
+          await sincronizar()
+        } catch {
+          // Si tampoco se pudo cargar, el mensaje de abajo ya explica qué hacer.
+        }
+      }
       setError(mensajeError(err))
       return
     } finally {
@@ -308,6 +368,7 @@ export function useEvaluacionEvaluar() {
     ampliado,
     aplicables,
     aspirante,
+    avisoCambio,
     algunNoCumple,
     botonBorrador,
     botonCorregir,
@@ -316,6 +377,7 @@ export function useEvaluacionEvaluar() {
     bloqueoPorNoCumple,
     cargando,
     cerrarDocumento,
+    colaboracion,
     convocatoria,
     correccion,
     cumplidos,

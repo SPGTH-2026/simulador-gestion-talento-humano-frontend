@@ -25,6 +25,13 @@ export const guardarEvaluacion = (postulacionId, datos) =>
 export const autorizarReapertura = (postulacionId, justificacion) =>
   client.post(`/evaluaciones/${postulacionId}/correcciones/autorizacion`, { justificacion }).then((res) => res.data)
 
+// POST /api/evaluaciones/{postulacionId}/colaboracion
+//   -> { data: { presentes: [{ id, name, rol }], otras: [{ id, evaluador_id, evaluador, rol, estado, cumplimiento, observaciones,
+//      perfil, actualizada_en }] } }
+//   Avisa que esta pantalla está abierta y devuelve quién más la tiene abierta y lo que calificaron los demás evaluadores.
+export const latidoColaboracion = (postulacionId) =>
+  client.post(`/evaluaciones/${postulacionId}/colaboracion`).then((res) => res.data)
+
 // GET /api/mis-evaluaciones  -> { data: [...] }  (aspirante: sus evaluaciones)
 export const misEvaluaciones = () =>
   client.get('/mis-evaluaciones').then((res) => res.data)
